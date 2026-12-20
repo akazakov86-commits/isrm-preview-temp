@@ -3,8 +3,8 @@ export const CONFIG = {
   siteName: 'Каталог инженерных систем',
   siteTagline: 'отопление · водоснабжение · водоотведение',
   logoLetter: 'RV',
-  logoSrc: 'img/rv-strict-1.svg',
-  logoDarkSrc: 'img/rv-strict-1-dark.svg',
+  logoSrc: 'img/rv-strict-1.svg?v=2',
+  logoDarkSrc: 'img/rv-strict-1-dark.svg?v=2',
   logoAlt: 'RV',
   phone: '+7 909 011 74 10',
   phoneHref: 'tel:+79090117410',                       // буква в логотипе-заглушке (до получения логотипа)
