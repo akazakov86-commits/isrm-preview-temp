@@ -1,11 +1,39 @@
 import { initLayout } from '../layout.js';
-import { $, esc, fmtNum, plural, sectionUrl } from '../lib.js';
+import { $, esc, fmtNum, plural, sectionUrl, icon } from '../lib.js';
 
 const data = await initLayout();
 const total = data.products.length;
-const nodesCount = [...data.nodes.values()].length;
 const d = data.meta.priceDate ? data.meta.priceDate.split('-').reverse().join('.') : '';
 document.title = 'Каталог инженерных систем — оглавление';
+
+// Характерные товары-представители для круглой миниатюры каждого раздела
+const SECTION_IMG_PREF = {
+  'truby-i-fitingi': '1262304',
+  'teploizolyaciya-trubchataya': '1588961',
+  'kollektory-i-kollektornye-gruppy': '1665623',
+  'zaporno-reguliruyuschaya-armatura': '1392902',
+  'dekorativnaya-santehnika': '1650429',
+  'nasosnoe-oborudovanie': '1773496',
+};
+
+function firstPhotoOf(pid) {
+  const entry = data.media?.[pid];
+  if (!Array.isArray(entry) || !entry.length) return null;
+  const first = entry[0];
+  if (typeof first === 'string') return first;
+  const v320 = first?.variants?.find((v) => v.path && v.path.endsWith('-320.webp')) || first?.variants?.[0];
+  return v320?.path ? 'media/' + v320.path : null;
+}
+
+function sectionPhoto(sec) {
+  const prefId = SECTION_IMG_PREF[sec.id];
+  if (prefId) {
+    const src = firstPhotoOf(prefId);
+    if (src) return src;
+  }
+  const prod = data.products.find((p) => p.secIds?.includes(sec.id) && firstPhotoOf(p.id));
+  return prod ? firstPhotoOf(prod.id) : null;
+}
 
 $('#main').innerHTML = `
   <section class="hero">
@@ -21,17 +49,21 @@ $('#main').innerHTML = `
     </div>
   </section>
   <div class="container">
-    <h2 style="margin-top:32px">Оглавление каталога</h2>
+    <h2 class="toc-heading">Оглавление каталога</h2>
     <div class="section-grid">
-      ${data.sections.map((s, i) => `
+      ${data.sections.map((s) => {
+        const img = sectionPhoto(s);
+        return `
         <article class="sec-card">
-          <header>
-            <span class="sec-num">${String(i + 1).padStart(2, '0')}</span>
-            <div><h2><a href="${sectionUrl(s)}">${esc(s.name)}</a></h2>
-            <div class="sec-total">${fmtNum(s.count)} ${plural(s.count, 'товар', 'товара', 'товаров')}</div></div>
-          </header>
-          <ul>${s.children.map((c) => `<li><a href="${sectionUrl(c)}"><b style="font-weight:500">${esc(c.name)}</b><span>${fmtNum(c.count)}</span></a></li>`).join('')}</ul>
-        </article>`).join('')}
+          <a class="sec-media" href="${sectionUrl(s)}" tabindex="-1" aria-hidden="true">
+            ${img ? `<img src="${esc(img)}" alt="${esc(s.name)}" loading="lazy" decoding="async" />` : icon('pipe')}
+          </a>
+          <div class="sec-body">
+            <h2><a href="${sectionUrl(s)}">${esc(s.name)}</a></h2>
+            <ul class="sec-list">${s.children.map((c) => `<li><a href="${sectionUrl(c)}">${esc(c.name)}</a></li>`).join('')}</ul>
+          </div>
+        </article>`;
+      }).join('')}
     </div>
     <h2>Бренды</h2>
     <div class="brand-strip">
