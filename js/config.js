@@ -2,7 +2,10 @@
 export const CONFIG = {
   siteName: 'Каталог инженерных систем',
   siteTagline: 'отопление · водоснабжение · водоотведение',
-  logoLetter: 'К',                       // буква в логотипе-заглушке (до получения логотипа)
+  logoLetter: 'RV',
+  logoSrc: 'img/rv-strict-1.svg',
+  logoDarkSrc: 'img/rv-strict-1-dark.svg',
+  logoAlt: 'RV',                       // буква в логотипе-заглушке (до получения логотипа)
   dataUrl: 'data/products.json',
   mediaManifestUrl: 'media/manifest.json',
   previewMode: true,

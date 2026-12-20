@@ -432,3 +432,13 @@ body.has-cookie-banner { padding-bottom: var(--cookie-banner-h, 0px); }
 /* Скрытое поле-ловушка (honeypot) формы заявки: не display:none (рекомендация бэкенда), не видно людям и скринридерам */
 .hp-field { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 .form-card { position: relative; }
+
+/* Логотип RV (Инженерная строгость) */
+.logo-img { display: block; height: 36px; width: auto; flex: none; object-fit: contain; }
+.footer-brand-wrap { display: flex; align-items: center; gap: var(--space-3); }
+.footer-brand { display: inline-flex; align-items: center; flex: none; text-decoration: none; }
+.footer-logo-img { display: block; height: 30px; width: auto; object-fit: contain; }
+@media (max-width: 600px) {
+  .logo-img { height: 30px; }
+  .footer-logo-img { height: 26px; }
+}

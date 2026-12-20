@@ -8,7 +8,7 @@ export async function initLayout({ active = '' } = {}) {
   <header class="site-header" id="siteHeader">
     <div class="container header-main">
       <a class="logo" href="index.html" aria-label="${esc(CONFIG.siteName)} — на главную">
-        <span class="logo-mark">${esc(CONFIG.logoLetter)}</span>
+        <img class="logo-img" src="${esc(CONFIG.logoSrc || 'img/rv-strict-1.svg')}" alt="${esc(CONFIG.logoAlt || 'RV')}" width="64" height="36" />
         <span class="logo-text">${esc(CONFIG.siteName)}<small>${esc(CONFIG.siteTagline)}</small></span>
       </a>
       <button class="btn btn-accent catalog-btn" id="catalogBtn" aria-expanded="false" aria-controls="catalogMenu">${icon('menu')}<span class="lbl">Каталог</span></button>
@@ -29,7 +29,7 @@ export async function initLayout({ active = '' } = {}) {
   <footer class="site-footer">
     <div class="container">
       <div class="footer-row">
-        <div><strong>${esc(CONFIG.siteName)}</strong><br/>Информационный каталог. Оплата на сайте не производится — оформляется заявка.</div>
+        <div class="footer-brand-wrap"><a class="footer-brand" href="index.html" aria-label="${esc(CONFIG.siteName)} — на главную"><img class="footer-logo-img" src="${esc(CONFIG.logoSrc || 'img/rv-strict-1.svg')}" alt="${esc(CONFIG.logoAlt || 'RV')}" width="54" height="30" /></a><div><strong>${esc(CONFIG.siteName)}</strong><br/>Информационный каталог. Оплата на сайте не производится — оформляется заявка.</div></div>
         <nav aria-label="Нижнее меню"><a href="index.html">Каталог</a><a href="cart.html">Корзина</a><a href="#" data-stub>Контакты</a></nav>
       </div>
       <div class="footer-legal">
