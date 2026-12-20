@@ -1,10 +1,10 @@
 // Настройки сайта. Меняются без пересборки.
 export const LOGO_PRESETS = {
   cutlery: {
-    logoSrc: _logo.logoSrc,
-    logoDarkSrc: _logo.logoDarkSrc,
+    logoSrc: 'img/logo-cutlery.svg?v=3',
+    logoDarkSrc: 'img/logo-cutlery.svg?v=3',
     faviconSrc: 'img/favicon-cutlery.svg?v=3',
-    logoAlt: _logo.logoAlt,
+    logoAlt: 'Логотип',
   },
   ra: {
     logoSrc: 'img/rv-strict-1.svg?v=2',
@@ -28,9 +28,9 @@ export const CONFIG = {
   siteName: 'Каталог инженерных систем',
   siteTagline: 'отопление · водоснабжение · водоотведение',
   logoLetter: 'RV',
-  logoSrc: 'img/rv-strict-1.svg?v=2',
-  logoDarkSrc: 'img/rv-strict-1-dark.svg?v=2',
-  logoAlt: 'RV',
+  logoSrc: _logo.logoSrc,
+  logoDarkSrc: _logo.logoDarkSrc,
+  logoAlt: _logo.logoAlt,
   phone: '+7 909 011 74 10',
   phoneHref: 'tel:+79090117410',                       // буква в логотипе-заглушке (до получения логотипа)
   dataUrl: 'data/products.json',
