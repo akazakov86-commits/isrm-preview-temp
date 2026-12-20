@@ -434,13 +434,13 @@ body.has-cookie-banner { padding-bottom: var(--cookie-banner-h, 0px); }
 .form-card { position: relative; }
 
 /* Логотип RV (Инженерная строгость) */
-.logo-img { display: block; height: 44px; width: auto; flex: none; object-fit: contain; }
+.logo-img { display: block; height: 38px; width: auto; flex: none; object-fit: contain; }
 .footer-brand-wrap { display: flex; align-items: center; gap: var(--space-3); }
 .footer-brand { display: inline-flex; align-items: center; flex: none; text-decoration: none; }
-.footer-logo-img { display: block; height: 36px; width: auto; object-fit: contain; }
+.footer-logo-img { display: block; height: 32px; width: auto; object-fit: contain; }
 @media (max-width: 600px) {
-  .logo-img { height: 36px; }
-  .footer-logo-img { height: 30px; }
+  .logo-img { height: 32px; }
+  .footer-logo-img { height: 26px; }
 }
 
 /* Контактный телефон в шапке и подвале */

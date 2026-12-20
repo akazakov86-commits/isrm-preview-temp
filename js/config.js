@@ -13,13 +13,13 @@ export const LOGO_PRESETS = {
     logoAlt: 'RA',
   },
   rv: {
-    logoSrc: 'img/rv-strict-v1.svg',
-    logoDarkSrc: 'img/rv-strict-v1-dark.svg',
-    faviconSrc: 'img/rv-strict-favicon-v1.svg',
+    logoSrc: 'img/rv-strict-v1.svg?v=4',
+    logoDarkSrc: 'img/rv-strict-v1-dark.svg?v=4',
+    faviconSrc: 'img/rv-strict-favicon-v1.svg?v=4',
     logoAlt: 'RV',
   },
 };
-const ACTIVE_LOGO = 'cutlery';
+const ACTIVE_LOGO = 'rv';
 const _logo = LOGO_PRESETS[ACTIVE_LOGO] || LOGO_PRESETS.cutlery;
 
 export const CONFIG = {
