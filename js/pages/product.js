@@ -8,16 +8,6 @@ const main = $('#main');
 
 if (!p) {
   document.title = 'Товар не найден';
-  const pImgs = productImages(data, p);
-  const galleryHtml = (() => {
-    if (!pImgs.length) return '<div class="gallery" aria-label="Фото товара (заглушка)">' + icon('pipe') + '<span>Фото будет добавлено</span></div>';
-    const gid = 'g-' + esc(p.id);
-    const slides = pImgs.map((src, i) => '<input class="gallery-radio sr-only" type="radio" name="' + gid + '" id="' + gid + '-' + i + '"' + (i === 0 ? ' checked' : '') + '><div class="gallery-slide" data-slide="' + i + '"><img src="' + esc(src) + '" alt="' + esc(p.name) + (pImgs.length > 1 ? ' — фото ' + (i + 1) : '') + '" decoding="async" /></div>').join('');
-    const nav = pImgs.length > 1 ? '<button type="button" class="gallery-nav prev" data-gallery-prev aria-label="Предыдущее фото">' + icon('chev-l') + '</button><button type="button" class="gallery-nav next" data-gallery-next aria-label="Следующее фото">' + icon('chev-r') + '</button>' : '';
-    const thumbs = pImgs.length > 1 ? '<div class="gallery-thumbs" role="list">' + pImgs.map((src, i) => '<div role="listitem"><label class="gallery-thumb' + (i === 0 ? ' is-active' : '') + '" for="' + gid + '-' + i + '" data-thumb="' + i + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" /></label></div>').join('') + '</div>' : '';
-    return '<div class="gallery-wrap has-img" data-gallery data-count="' + pImgs.length + '"><div class="gallery-frame" tabindex="0" role="region" aria-roledescription="галерея" aria-label="Фотографии товара">' + slides + nav + '</div>' + thumbs + '</div>';
-  })();
-
   main.innerHTML = `<div class="container"><div class="empty" style="margin-top:32px">${icon('empty')}<h2>Товар не найден</h2><p>Возможно, он удалён из прайс-листа или ссылка устарела.</p><a class="btn btn-accent" href="catalog.html">Перейти в каталог</a></div></div>`;
 } else {
   document.title = p.name + ' — ' + 'Каталог';
@@ -42,6 +32,16 @@ if (!p) {
 
   const similar = data.products.filter((x) => x.section === p.section && x.id !== p.id);
   similar.sort((a, b) => Math.abs(a.price - p.price) - Math.abs(b.price - p.price));
+
+  const pImgs = productImages(data, p);
+  const galleryHtml = (() => {
+    if (!pImgs.length) return '<div class="gallery" aria-label="Фото товара (заглушка)">' + icon('pipe') + '<span>Фото будет добавлено</span></div>';
+    const gid = 'g-' + esc(p.id);
+    const slides = pImgs.map((src, i) => '<input class="gallery-radio sr-only" type="radio" name="' + gid + '" id="' + gid + '-' + i + '"' + (i === 0 ? ' checked' : '') + '><div class="gallery-slide" data-slide="' + i + '"><img src="' + esc(src) + '" alt="' + esc(p.name) + (pImgs.length > 1 ? ' — фото ' + (i + 1) : '') + '" decoding="async" /></div>').join('');
+    const nav = pImgs.length > 1 ? '<button type="button" class="gallery-nav prev" data-gallery-prev aria-label="Предыдущее фото">' + icon('chev-l') + '</button><button type="button" class="gallery-nav next" data-gallery-next aria-label="Следующее фото">' + icon('chev-r') + '</button>' : '';
+    const thumbs = pImgs.length > 1 ? '<div class="gallery-thumbs" role="list">' + pImgs.map((src, i) => '<div role="listitem"><label class="gallery-thumb' + (i === 0 ? ' is-active' : '') + '" for="' + gid + '-' + i + '" data-thumb="' + i + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" /></label></div>').join('') + '</div>' : '';
+    return '<div class="gallery-wrap has-img" data-gallery data-count="' + pImgs.length + '"><div class="gallery-frame" tabindex="0" role="region" aria-roledescription="галерея" aria-label="Фотографии товара">' + slides + nav + '</div>' + thumbs + '</div>';
+  })();
 
   main.innerHTML = `<div class="container">
     ${breadcrumbs(crumbs)}
