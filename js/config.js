@@ -1,5 +1,30 @@
 // Настройки сайта. Меняются без пересборки.
+export const LOGO_PRESETS = {
+  cutlery: {
+    logoSrc: _logo.logoSrc,
+    logoDarkSrc: _logo.logoDarkSrc,
+    faviconSrc: 'img/favicon-cutlery.svg?v=3',
+    logoAlt: _logo.logoAlt,
+  },
+  ra: {
+    logoSrc: 'img/rv-strict-1.svg?v=2',
+    logoDarkSrc: 'img/rv-strict-1-dark.svg?v=2',
+    faviconSrc: 'img/rv-strict-favicon-1.svg?v=2',
+    logoAlt: 'RA',
+  },
+  rv: {
+    logoSrc: 'img/rv-strict-v1.svg',
+    logoDarkSrc: 'img/rv-strict-v1-dark.svg',
+    faviconSrc: 'img/rv-strict-favicon-v1.svg',
+    logoAlt: 'RV',
+  },
+};
+const ACTIVE_LOGO = 'cutlery';
+const _logo = LOGO_PRESETS[ACTIVE_LOGO] || LOGO_PRESETS.cutlery;
+
 export const CONFIG = {
+  activeLogo: ACTIVE_LOGO,
+  logoPresets: LOGO_PRESETS,
   siteName: 'Каталог инженерных систем',
   siteTagline: 'отопление · водоснабжение · водоотведение',
   logoLetter: 'RV',
