@@ -19,6 +19,7 @@ export async function initLayout({ active = '' } = {}) {
         </form>
         <div class="suggest" id="suggest" hidden></div>
       </div>
+      <a class="header-phone" href="${esc(CONFIG.phoneHref || 'tel:+79090117410')}" aria-label="Позвонить ${esc(CONFIG.phone || '+7 909 011 74 10')}">${esc(CONFIG.phone || '+7 909 011 74 10')}</a>
       <a class="cart-link" href="cart.html" id="cartLink" aria-label="Корзина">
         ${icon('cart')}<span class="cart-badge" id="cartBadge" data-n="0">0</span><span class="cart-sum" id="cartSum">Корзина</span>
       </a>
@@ -30,10 +31,10 @@ export async function initLayout({ active = '' } = {}) {
     <div class="container">
       <div class="footer-row">
         <div class="footer-brand-wrap"><a class="footer-brand" href="index.html" aria-label="${esc(CONFIG.siteName)} — на главную"><img class="footer-logo-img" src="${esc(CONFIG.logoSrc || 'img/rv-strict-1.svg')}" alt="${esc(CONFIG.logoAlt || 'RV')}" width="54" height="30" /></a><div><strong>${esc(CONFIG.siteName)}</strong><br/>Информационный каталог. Оплата на сайте не производится — оформляется заявка.</div></div>
-        <nav aria-label="Нижнее меню"><a href="index.html">Каталог</a><a href="cart.html">Корзина</a><a href="#" data-stub>Контакты</a></nav>
+        <nav aria-label="Нижнее меню"><a href="index.html">Каталог</a><a href="cart.html">Корзина</a><a class="footer-phone" href="${esc(CONFIG.phoneHref || 'tel:+79090117410')}">${esc(CONFIG.phone || '+7 909 011 74 10')}</a></nav>
       </div>
       <div class="footer-legal">
-        <div class="footer-owner"><div class="footer-owner-title">Владелец сайта</div><ul><li><span class="legal-placeholder">[наименование]</span></li><li><span class="legal-placeholder">[адрес]</span></li><li><span class="legal-placeholder">[e-mail]</span></li></ul></div>
+        <div class="footer-owner"><div class="footer-owner-title">Владелец сайта</div><ul><li><span class="legal-placeholder">[наименование]</span></li><li><span class="legal-placeholder">[адрес]</span></li><li><span class="legal-placeholder">[e-mail]</span></li><li><a href="${esc(CONFIG.phoneHref || 'tel:+79090117410')}">${esc(CONFIG.phone || '+7 909 011 74 10')}</a></li></ul></div>
         <nav class="footer-legal-nav" aria-label="Правовая информация"><a href="${CONFIG.legalPages.privacy}">Политика обработки персональных данных</a><a href="${CONFIG.legalPages.soglasie}">Согласие на обработку персональных данных</a><a href="#cookie-settings" data-cookie-settings>Настройки cookie</a></nav>
       </div>
       <p class="footer-note" id="footerNote"></p>

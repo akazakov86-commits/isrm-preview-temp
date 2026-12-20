@@ -442,3 +442,11 @@ body.has-cookie-banner { padding-bottom: var(--cookie-banner-h, 0px); }
   .logo-img { height: 30px; }
   .footer-logo-img { height: 26px; }
 }
+
+/* Контактный телефон в шапке и подвале */
+.header-phone { display: inline-flex; align-items: center; white-space: nowrap; font-weight: var(--fw-bold); font-size: var(--fs-sm); color: var(--color-text); text-decoration: none; padding: 0 var(--space-2); height: var(--control-h); border-radius: var(--radius-md); flex: none; }
+.header-phone:hover { background: var(--color-surface-alt); color: var(--color-accent); text-decoration: none; }
+.footer-phone { font-weight: var(--fw-medium); white-space: nowrap; }
+@media (max-width: 860px) {
+  .header-phone { order: 9; flex: 1 1 100%; height: auto; padding: 2px 0; font-size: var(--fs-sm); }
+}

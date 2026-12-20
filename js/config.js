@@ -5,7 +5,9 @@ export const CONFIG = {
   logoLetter: 'RV',
   logoSrc: 'img/rv-strict-1.svg',
   logoDarkSrc: 'img/rv-strict-1-dark.svg',
-  logoAlt: 'RV',                       // буква в логотипе-заглушке (до получения логотипа)
+  logoAlt: 'RV',
+  phone: '+7 909 011 74 10',
+  phoneHref: 'tel:+79090117410',                       // буква в логотипе-заглушке (до получения логотипа)
   dataUrl: 'data/products.json',
   mediaManifestUrl: 'media/manifest.json',
   previewMode: true,
