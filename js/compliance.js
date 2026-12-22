@@ -42,51 +42,55 @@ import { CONFIG } from './config.js';
 
   var banner = null, lastFocus = null;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // На юридических страницах окно не блокирует чтение: без затемнения и без блокировки прокрутки.
+  function isLegalPage() { return /(privacy|soglasie)(\.html|\/)?$|\/legal\//.test(location.pathname); }
 
   function buildBanner() {
     var b = document.createElement('div');
-    b.className = 'cookie-banner';
+    b.className = 'cookie-modal';
     b.id = 'cookieBanner';
-    b.setAttribute('role', 'dialog');
-    b.setAttribute('aria-modal', 'false');
-    b.setAttribute('aria-labelledby', 'cookieBannerText');
     var p = esc(PRIVACY);
     b.innerHTML =
-      '<div class="container cookie-banner-inner">' +
-        '<p class="cookie-banner-text" id="cookieBannerText">' +
-          '<span class="cookie-text-desktop">Мы используем файлы cookie: необходимые — для работы сайта и защиты форм, аналитические (Яндекс.Метрика) — чтобы понимать, как улучшить сайт. Аналитические cookie включаются только с вашего согласия. Подробнее — в <a href="' + p + '#cookie">Политике обработки персональных данных</a>.</span>' +
-          '<span class="cookie-text-mobile">Сайт использует cookie. Аналитика (Яндекс.Метрика) — только с вашего согласия. <a href="' + p + '#cookie">Политика</a></span>' +
-        '</p>' +
-        '<div class="cookie-banner-actions">' +
-          '<button type="button" class="btn" data-cookie-choice="accepted">Принять</button>' +
+      '<div class="cookie-modal-card" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle" aria-describedby="cookieModalText">' +
+        '<h2 class="cookie-modal-title" id="cookieModalTitle">Использование файлов cookie</h2>' +
+        '<p class="cookie-modal-text" id="cookieModalText">Мы используем необходимые cookie — для работы сайта, корзины и защиты форм. Аналитические cookie (Яндекс.Метрика) помогают нам улучшать сайт и включаются только с вашего согласия. Подробнее — в <a href="' + p + '#cookie">Политике обработки персональных данных</a>.</p>' +
+        '<div class="cookie-modal-actions">' +
+          '<button type="button" class="btn btn-accent" data-cookie-choice="accepted">Принять</button>' +
           '<button type="button" class="btn" data-cookie-choice="necessary">Только необходимые</button>' +
-          '<a class="btn btn-ghost cookie-more-desktop" href="' + p + '#cookie">Подробнее</a>' +
         '</div>' +
+        '<a class="cookie-modal-more" href="' + p + '#cookie">Подробнее о cookie</a>' +
       '</div>';
     b.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-cookie-choice]');
       if (!btn) return;
       choose(btn.getAttribute('data-cookie-choice'));
     });
+    b.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab' || b.classList.contains('is-passive')) return;
+      var f = [].slice.call(b.querySelectorAll('a[href], button'));
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
     return b;
   }
 
-  function setBannerSpace() {
-    if (!banner) return;
-    document.documentElement.style.setProperty('--cookie-banner-h', banner.offsetHeight + 'px');
-  }
+  function setBannerSpace() {}
 
   function showBanner(focus) {
     if (!banner) { banner = buildBanner(); document.body.appendChild(banner); }
+    var passive = isLegalPage();
+    banner.classList.toggle('is-passive', passive);
     banner.hidden = false;
-    document.body.classList.add('has-cookie-banner');
-    setBannerSpace();
-    if (focus) { lastFocus = document.activeElement; var f = banner.querySelector('button'); if (f) f.focus(); }
+    if (!passive) document.documentElement.classList.add('cookie-locked');
+    lastFocus = document.activeElement;
+    if (focus || !passive) { var f = banner.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
   }
   function hideBanner() {
     if (banner) banner.hidden = true;
-    document.body.classList.remove('has-cookie-banner');
-    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    document.documentElement.classList.remove('cookie-locked');
+    if (lastFocus && lastFocus.focus && lastFocus !== document.body) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
     lastFocus = null;
   }
 
