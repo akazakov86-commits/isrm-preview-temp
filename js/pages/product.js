@@ -1,5 +1,5 @@
 import { initLayout } from '../layout.js';
-import { $, esc, fmtPrice, getQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, icon, availBadge, placeholderImg , productImages, productThumb } from '../lib.js';
+import { $, esc, fmtPrice, getQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, icon, availBadge, placeholderImg , productImages, productThumb, initLightbox, cardStepper, productImagesFull } from '../lib.js';
 
 const data = await initLayout();
 const id = getQuery().get('id');
@@ -34,10 +34,11 @@ if (!p) {
   similar.sort((a, b) => Math.abs(a.price - p.price) - Math.abs(b.price - p.price));
 
   const pImgs = productImages(data, p);
+  const pFull = productImagesFull(data, p);
   const galleryHtml = (() => {
     if (!pImgs.length) return '<div class="gallery" aria-label="Фото товара (заглушка)">' + icon('pipe') + '<span>Фото будет добавлено</span></div>';
     const gid = 'g-' + esc(p.id);
-    const slides = pImgs.map((src, i) => '<input class="gallery-radio sr-only" type="radio" name="' + gid + '" id="' + gid + '-' + i + '"' + (i === 0 ? ' checked' : '') + '><div class="gallery-slide" data-slide="' + i + '"><img src="' + esc(src) + '" alt="' + esc(p.name) + (pImgs.length > 1 ? ' — фото ' + (i + 1) : '') + '" decoding="async" /></div>').join('');
+    const slides = pImgs.map((src, i) => '<input class="gallery-radio sr-only" type="radio" name="' + gid + '" id="' + gid + '-' + i + '"' + (i === 0 ? ' checked' : '') + '><div class="gallery-slide" data-slide="' + i + '"><img src="' + esc(src) + '" data-full="' + esc(pFull[i] || src) + '" alt="' + esc(p.name) + (pImgs.length > 1 ? ' — фото ' + (i + 1) : '') + '" decoding="async" /></div>').join('');
     const nav = pImgs.length > 1 ? '<button type="button" class="gallery-nav prev" data-gallery-prev aria-label="Предыдущее фото">' + icon('chev-l') + '</button><button type="button" class="gallery-nav next" data-gallery-next aria-label="Следующее фото">' + icon('chev-r') + '</button>' : '';
     const thumbs = pImgs.length > 1 ? '<div class="gallery-thumbs" role="list">' + pImgs.map((src, i) => '<div role="listitem"><label class="gallery-thumb' + (i === 0 ? ' is-active' : '') + '" for="' + gid + '-' + i + '" data-thumb="' + i + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" /></label></div>').join('') + '</div>' : '';
     return '<div class="gallery-wrap has-img" data-gallery data-count="' + pImgs.length + '"><div class="gallery-frame" tabindex="0" role="region" aria-roledescription="галерея" aria-label="Фотографии товара">' + slides + nav + '</div>' + thumbs + '</div>';
@@ -80,7 +81,7 @@ if (!p) {
       </section>
     </div>
     ${similar.length ? `<section class="block"><h2>Другие товары раздела «${esc(node.name)}»</h2><div class="related">
-      ${similar.slice(0, 6).map((x) => { const inC = cart.qty(x.id); return `<article class="pcard" data-id="${esc(x.id)}"><a class="pimg" href="${productUrl(x)}" tabindex="-1" aria-hidden="true">${productThumb(data, x)}</a><div class="pbody"><div class="pbrand">${esc(x.brand)}</div><a class="pname" href="${productUrl(x)}">${esc(x.name)}</a><div class="pbuy"><div class="pprice">${fmtPrice(x.price)} <small>/ ${esc(x.unit)}</small></div><button class="btn btn-accent btn-sm" type="button" data-add data-id="${esc(x.id)}">${icon('cart')} ${inC ? `В корзине (${inC})` : 'В корзину'}</button></div></div></article>`; }).join('')}
+      ${similar.slice(0, 6).map((x) => { const inC = cart.qty(x.id); return `<article class="pcard" data-id="${esc(x.id)}"><a class="pimg" href="${productUrl(x)}" tabindex="-1" aria-hidden="true">${productThumb(data, x)}</a><div class="pbody"><div class="pbrand">${esc(x.brand)}</div><a class="pname" href="${productUrl(x)}">${esc(x.name)}</a><div class="pbuy${inC ? ' in-cart' : ''}"><div class="pprice">${fmtPrice(x.price)} <small>/ ${esc(x.unit)}</small></div><button class="btn btn-accent btn-sm" type="button" data-add data-id="${esc(x.id)}">${icon('cart')} ${inC ? `В корзине (${inC})` : 'В корзину'}</button>${cardStepper(x.id, inC)}</div></div></article>`; }).join('')}
     </div></section>` : ''}
   </div>`;
 
@@ -102,6 +103,7 @@ if (!p) {
     radios.forEach((r) => r.addEventListener('change', syncGal));
     gal.querySelector('[data-gallery-prev]')?.addEventListener('click', () => step(-1));
     gal.querySelector('[data-gallery-next]')?.addEventListener('click', () => step(1));
+    initLightbox(gal);
   }
   const inp = $('#qtyIn');
   const getQ = () => Math.max(1, Math.min(9999, parseInt(inp.value, 10) || 1));

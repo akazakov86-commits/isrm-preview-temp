@@ -610,3 +610,60 @@ html.cookie-locked, html.cookie-locked body { overflow: hidden; }
   .cookie-modal-actions { flex-direction: column; }
   .cookie-modal.is-passive { inset: auto 12px 12px 12px; width: auto; }
 }
+
+/* Карточки каталога: больше воздуха + счётчик количества (не касается .related) */
+.products.grid .pimg { aspect-ratio: 1 / 1; }
+.products.grid .pbody { padding: var(--space-4) var(--space-4) var(--space-5); gap: var(--space-3); }
+.pbuy .pcard-step, .products.grid .pbuy .pcard-step { display: none; }
+.pbuy.in-cart .pcard-step, .products.grid .pbuy.in-cart .pcard-step { display: inline-flex; }
+.pbuy.in-cart [data-add] { display: none !important; }
+.products.grid .pcard-step { width: 100%; }
+.products.grid .pcard-step button { width: 40px; }
+.products.grid .pcard-step input { flex: 1; width: auto; min-width: 0; }
+@media (max-width: 600px) {
+  .products.grid .pimg { aspect-ratio: 4 / 3; }
+  .products.grid .pbody { padding: var(--space-3) var(--space-3) var(--space-4); }
+}
+
+/* Lightbox главного фото товара */
+.gallery-wrap.can-zoom .gallery-slide img { cursor: zoom-in; }
+html.lb-open, html.lb-open body { overflow: hidden; }
+.lightbox { position: fixed; inset: 0; z-index: 1000; background: rgba(10, 14, 22, .86); display: flex; align-items: center; justify-content: center; padding: 64px 72px; box-sizing: border-box; }
+.lightbox[hidden] { display: none; }
+.lb-img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; background: #fff; border-radius: 8px; box-shadow: 0 10px 40px rgba(0, 0, 0, .45); }
+.lb-close, .lb-nav { position: absolute; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .95); color: #111; font-size: 30px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 0 3px; }
+.lb-close { top: 12px; right: 12px; }
+.lb-nav { top: 50%; transform: translateY(-50%); }
+.lb-prev { left: 14px; } .lb-next { right: 14px; }
+.lb-close:hover, .lb-nav:hover { background: #fff; color: var(--color-accent); }
+.lb-close:focus-visible, .lb-nav:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.lb-count { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); color: #fff; background: rgba(0, 0, 0, .55); padding: 4px 12px; border-radius: 999px; font-size: 14px; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .lightbox { padding: 68px 8px 72px; }
+  .lb-nav { top: auto; bottom: 12px; transform: none; }
+  .lb-prev { left: 12px; } .lb-next { right: 12px; }
+  .lb-count { bottom: 22px; }
+}
+
+/* Карточка товара: нижний край блока цен вровень с нижним краем основного фото (.gallery-frame) */
+@media (min-width: 861px) {
+  .product-layout:not(.lower) { grid-template-rows: auto auto 1fr auto; row-gap: 0; }
+  .product-layout:not(.lower) > .gallery-wrap, .product-layout:not(.lower) > .pinfo-card { display: contents; }
+  .product-layout:not(.lower) .gallery-frame, .product-layout:not(.lower) > .gallery { grid-column: 1; grid-row: 1 / 4; align-self: end; }
+  .product-layout:not(.lower) .gallery-thumbs { grid-column: 1; grid-row: 4; margin-top: var(--space-2); max-width: 272px; }
+  .product-layout:not(.lower) .pinfo-card > h1 { grid-column: 2; grid-row: 1; align-self: start; }
+  .product-layout:not(.lower) .pinfo-card > .meta-line { grid-column: 2; grid-row: 2; align-self: start; }
+  .product-layout:not(.lower) .pinfo-card > .buy-box { grid-column: 2; grid-row: 3; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; }
+}
+/* Блок цен: цена, счётчик, кнопки и подписи — по правому краю */
+.buy-box { text-align: right; }
+.buy-row { justify-content: flex-end; }
+
+/* «Другие товары раздела»: карточки уже (~140 px вместо ~185 px), высота прежняя, со счётчиком количества */
+.related { grid-template-columns: repeat(auto-fill, 140px); justify-content: start; gap: var(--space-3); }
+.related .pcard-step { width: 100%; }
+.related .pcard-step button { width: 30px; flex: none; }
+.related .pcard-step input { flex: 1; width: auto; min-width: 0; }
+@media (max-width: 600px) {
+  .related { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

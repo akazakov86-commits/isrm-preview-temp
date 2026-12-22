@@ -1,6 +1,6 @@
 // Прогрессивное улучшение статических страниц (site-static/): корзина, поиск с подсказками,
 // меню каталога и подключение приложения фильтров. Без JS страницы остаются читаемыми и ссылки работают.
-import { $, $$, esc, fmtPrice, fmtNum, plural, cart, toast, loadData, searchProducts, productUrl, searchUrl, articleOf, P } from './lib.js';
+import { $, $$, esc, fmtPrice, fmtNum, plural, cart, toast, loadData, searchProducts, productUrl, searchUrl, articleOf, icon, P, initLightbox, syncCardSteppers } from './lib.js';
 
 const pageEl = document.getElementById('page-data');
 const PAGE = pageEl ? JSON.parse(pageEl.textContent) : {};
@@ -32,7 +32,15 @@ function updCart() {
     $('#mcSum').textContent = t.sum != null ? fmtPrice(t.sum) : '';
   }
 }
-updCart(); window.addEventListener('cart:change', updCart);
+function syncCardBtns() {
+  $$('.pcard [data-add]').forEach((btn) => {
+    if (btn.classList.contains('is-added')) return;
+    const n = cart.qty(btn.dataset.id);
+    btn.innerHTML = `${icon('cart')} ${n ? `В корзине (${n})` : 'В корзину'}`;
+  });
+}
+updCart(); syncCardBtns(); syncCardSteppers();
+window.addEventListener('cart:change', () => { updCart(); syncCardBtns(); });
 
 /* ---- поиск: каталог подгружается только при первом взаимодействии ---- */
 const input = $('#searchInput'), box = $('#suggest');
@@ -75,14 +83,26 @@ document.addEventListener('click', (e) => {
   }
   const add = e.target.closest('[data-add]');
   if (!add) return;
+  e.preventDefault();
+  e.stopPropagation();
   const scope = add.closest('[data-qty-scope]') || add.parentElement;
   const inp = $('.qty input', scope);
   const q = Math.max(1, Math.min(9999, parseInt(inp?.value, 10) || 1));
   cart.add(add.dataset.id, q, Number(add.dataset.price));
+  const isCard = !!add.closest('.pcard');
   const label = add.innerHTML;
-  add.classList.add('is-added'); add.textContent = 'Добавлено';
+  add.classList.add('is-added');
+  add.innerHTML = isCard ? `${icon('check')} В корзине (${cart.qty(add.dataset.id)})` : 'Добавлено';
   toast(`Добавлено в корзину: ${q} ${esc(add.dataset.unit || 'шт')}. <a href="${P.cart}">Перейти</a>`);
-  setTimeout(() => { add.classList.remove('is-added'); add.innerHTML = label; }, 1500);
+  setTimeout(() => {
+    add.classList.remove('is-added');
+    if (isCard) {
+      const n = cart.qty(add.dataset.id);
+      add.innerHTML = `${icon('cart')} ${n ? `В корзине (${n})` : 'В корзину'}`;
+    } else {
+      add.innerHTML = label;
+    }
+  }, 1500);
 });
 const priceTotal = $('#qtyIn');
 if (priceTotal) {
@@ -119,6 +139,9 @@ if (PAGE.type === 'section') {
 else if (PAGE.type === 'cart') mountApp('./pages/cart.js');
 else if (PAGE.type === 'order') mountApp('./pages/order.js');
 
+
+/* ---- lightbox главного фото ---- */
+$$('[data-gallery]').forEach(initLightbox);
 
 /* ---- галерея товара: стрелки, клавиатура, свайп; без JS работают radio+label ---- */
 $$('[data-gallery]').forEach((gal) => {

@@ -193,10 +193,121 @@ export function cmpValues(a, b) {
 
 export function productImages(data, p) {
   const list = data?.media?.[p?.id];
-  return Array.isArray(list) ? list : [];
+  if (!Array.isArray(list)) return [];
+  // манифест: строки-пути или записи { variants: [{ w, h, path }] } — берём вариант ~640 px
+  return list.map((x) => typeof x === 'string' ? x : mediaVariant(x, 640)).filter(Boolean);
+}
+function mediaVariant(rec, want) {
+  const v = Array.isArray(rec?.variants) ? rec.variants : [];
+  if (!v.length) return '';
+  const pick = want ? (v.find((a) => a.w >= want) || v[v.length - 1]) : v.reduce((a, b) => (b.w > a.w ? b : a));
+  return 'media/' + pick.path;
+}
+// полноразмерные варианты для lightbox (в том же порядке, что productImages)
+export function productImagesFull(data, p) {
+  const list = data?.media?.[p?.id];
+  if (!Array.isArray(list)) return [];
+  return list.map((x) => typeof x === 'string' ? x : mediaVariant(x, 0)).filter(Boolean);
 }
 export function productThumb(data, p) {
   const imgs = productImages(data, p);
   if (!imgs.length) return icon('pipe');
   return '<img src="' + esc(imgs[0]) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" />';
+}
+
+/* ---------- счётчик количества в карточках каталога (синхронизация через cart:change) ---------- */
+export function cardStepper(id, n = 0) {
+  return '<div class="qty qty-sm pcard-step" data-step data-id="' + esc(id) + '"><button type="button" data-sd="-1" aria-label="Уменьшить количество в корзине">−</button><input type="number" min="0" max="9999" value="' + n + '" aria-label="Количество в корзине" inputmode="numeric"/><button type="button" data-sd="1" aria-label="Увеличить количество в корзине">+</button></div>';
+}
+export function syncCardSteppers(root = document) {
+  root.querySelectorAll('[data-step]').forEach((s) => {
+    const n = cart.qty(s.dataset.id);
+    s.closest('.pbuy')?.classList.toggle('in-cart', n > 0);
+    const inp = s.querySelector('input');
+    if (inp && document.activeElement !== inp) inp.value = n;
+  });
+}
+const stepSet = (id, n) => { if (!(n > 0)) cart.remove(id); else cart.set(id, n); };
+// capture: обрабатываем раньше обработчиков страниц; клик дальше не уходит и не ведёт на карточку товара
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-step] button');
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = b.closest('[data-step]').dataset.id;
+  stepSet(id, cart.qty(id) + Number(b.dataset.sd));
+}, true);
+document.addEventListener('change', (e) => {
+  const inp = e.target.closest?.('[data-step] input');
+  if (!inp) return;
+  e.stopPropagation();
+  stepSet(inp.closest('[data-step]').dataset.id, parseInt(inp.value, 10) || 0);
+  syncCardSteppers();
+}, true);
+window.addEventListener('cart:change', () => syncCardSteppers());
+
+/* ---------- lightbox главного фото товара ---------- */
+export function initLightbox(gal) {
+  const frame = gal?.querySelector('.gallery-frame');
+  if (!frame) return;
+  const imgs = [...frame.querySelectorAll('.gallery-slide img')];
+  if (!imgs.length) return;
+  const radios = [...gal.querySelectorAll('.gallery-radio')];
+  const n = imgs.length;
+  let idx = 0, box, im, cnt, lastFocus;
+  gal.classList.add('can-zoom');
+  const srcOf = (img) => {
+    if (img.dataset.full) return img.dataset.full;
+    const ss = img.closest('picture')?.querySelector('source')?.getAttribute('srcset') || img.getAttribute('srcset');
+    if (ss) { const last = ss.split(',').pop().trim().split(/\s+/)[0]; if (last) return last; }
+    return img.currentSrc || img.getAttribute('src');
+  };
+  const show = (i) => {
+    idx = ((i % n) + n) % n;
+    im.src = srcOf(imgs[idx]); im.alt = imgs[idx].alt || '';
+    if (cnt) cnt.textContent = (idx + 1) + ' / ' + n;
+    if (radios[idx] && !radios[idx].checked) { radios[idx].checked = true; radios[idx].dispatchEvent(new Event('change')); }
+  };
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (n > 1 && e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); show(idx - 1); }
+    else if (n > 1 && e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); show(idx + 1); }
+    else if (e.key === 'Tab') {
+      const f = [...box.querySelectorAll('button')];
+      const k = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  };
+  const build = () => {
+    box = document.createElement('div');
+    box.className = 'lightbox'; box.hidden = true;
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Просмотр фото товара');
+    box.innerHTML = '<img class="lb-img" alt="" />'
+      + (n > 1 ? '<button type="button" class="lb-nav lb-prev" aria-label="Предыдущее фото">‹</button><button type="button" class="lb-nav lb-next" aria-label="Следующее фото">›</button><div class="lb-count" aria-live="polite"></div>' : '')
+      + '<button type="button" class="lb-close" aria-label="Закрыть">×</button>';
+    document.body.appendChild(box);
+    im = box.querySelector('.lb-img'); cnt = box.querySelector('.lb-count');
+    box.addEventListener('click', (e) => {
+      if (e.target.closest('.lb-close')) close();
+      else if (e.target.closest('.lb-prev')) show(idx - 1);
+      else if (e.target.closest('.lb-next')) show(idx + 1);
+      else if (e.target === box) close();
+    });
+  };
+  const open = () => {
+    if (!box) build();
+    lastFocus = document.activeElement;
+    box.hidden = false;
+    document.documentElement.classList.add('lb-open');
+    show(Math.max(0, radios.findIndex((r) => r.checked)));
+    document.addEventListener('keydown', onKey, true);
+    box.querySelector('.lb-close').focus();
+  };
+  const close = () => {
+    box.hidden = true;
+    document.documentElement.classList.remove('lb-open');
+    document.removeEventListener('keydown', onKey, true);
+    lastFocus?.focus?.();
+  };
+  frame.addEventListener('click', (e) => { if (!e.target.closest('.gallery-nav') && e.target.closest('.gallery-slide img')) open(); });
+  frame.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); open(); } });
 }

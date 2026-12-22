@@ -1,5 +1,5 @@
 import { CONFIG } from '../config.js';
-import { $, $$, esc, icon, fmtPrice, fmtNum, plural, getQuery, setQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, availBadge, placeholderImg, searchProducts, cmpValues, boot, P , productThumb } from '../lib.js';
+import { $, $$, esc, icon, fmtPrice, fmtNum, plural, getQuery, setQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, availBadge, placeholderImg, searchProducts, cmpValues, boot, P, cardStepper, productThumb } from '../lib.js';
 
 const data = await boot();
 const main = $('#main');
@@ -245,10 +245,10 @@ function card(p) {
         <a class="pname" href="${productUrl(p)}">${esc(p.name)}</a>
         <div class="part">Арт. ${esc(articleOf(p))} ${availBadge(p)}</div>
       </div>
-      <div class="pbuy">
+      <div class="pbuy${inC ? ' in-cart' : ''}">
         <div class="pprice">${fmtPrice(p.price)} <small>/ ${esc(p.unit)}</small></div>
-        <div class="qty qty-sm"><button type="button" data-d="-1" aria-label="Меньше">−</button><input type="number" min="1" max="9999" value="1" aria-label="Количество" inputmode="numeric"/><button type="button" data-d="1" aria-label="Больше">+</button></div>
         <button class="btn btn-accent btn-sm" type="button" data-add>${icon('cart')} ${inC ? `В корзине (${inC})` : 'В корзину'}</button>
+        ${cardStepper(p.id, inC)}
       </div></div></article>`;
 }
 
@@ -307,7 +307,7 @@ main.addEventListener('click', (e) => {
   const card_ = t.closest('.pcard');
   if (card_) {
     const id = card_.dataset.id, inp = $('.qty input', card_);
-    const q = () => Math.max(1, Math.min(CONFIG.maxQty, parseInt(inp.value, 10) || 1));
+    const q = () => 1;
     const qb = t.closest('.qty button');
     if (qb) { inp.value = Math.max(1, q() + Number(qb.dataset.d)); return; }
     const add = t.closest('[data-add]');
