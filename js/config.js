@@ -1,5 +1,13 @@
 // Настройки сайта. Меняются без пересборки.
 export const LOGO_PRESETS = {
+  'gaz-light': {
+    logoSrc: 'img/gaz-light-flame-ru.svg?v=1',
+    logoDarkSrc: 'img/gaz-light-flame-ru-dark.svg?v=1',
+    footerLogoSrc: 'img/gaz-light-flame-ru-dark.svg?v=1',
+    logoMonoSrc: 'img/gaz-light-flame-ru-mono.svg?v=1',
+    faviconSrc: 'img/gaz-light-flame-favicon.svg?v=1',
+    logoAlt: 'gaz лайт',
+  },
   cutlery: {
     logoSrc: 'img/logo-cutlery.svg?v=3',
     logoDarkSrc: 'img/logo-cutlery.svg?v=3',
@@ -19,7 +27,7 @@ export const LOGO_PRESETS = {
     logoAlt: 'RV',
   },
 };
-const ACTIVE_LOGO = 'rv';
+const ACTIVE_LOGO = 'gaz-light';
 const _logo = LOGO_PRESETS[ACTIVE_LOGO] || LOGO_PRESETS.cutlery;
 
 export const CONFIG = {
@@ -30,6 +38,7 @@ export const CONFIG = {
   logoLetter: 'RV',
   logoSrc: _logo.logoSrc,
   logoDarkSrc: _logo.logoDarkSrc,
+  footerLogoSrc: _logo.footerLogoSrc || _logo.logoSrc,
   logoAlt: _logo.logoAlt,
   phone: '+7 909 011 74 10',
   phoneHref: 'tel:+79090117410',                       // буква в логотипе-заглушке (до получения логотипа)

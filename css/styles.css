@@ -554,3 +554,7 @@ body.has-cookie-banner { padding-bottom: var(--cookie-banner-h, 0px); }
   .sec-media { width: 80px; height: 80px; }
   .sec-media img { width: 74px; height: 74px; }
 }
+/* Логотип «gaz лайт»: SVG со своей подложкой — скругляем углы, без фильтров */
+.logo-img[src*="gaz-light"] { height: 40px; border-radius: 6px; }
+.footer-logo-img[src*="gaz-light"] { height: 40px; border-radius: 6px; filter: none; }
+@media (max-width: 600px) { .logo-img[src*="gaz-light"] { height: 34px; } .footer-logo-img[src*="gaz-light"] { height: 34px; } }
