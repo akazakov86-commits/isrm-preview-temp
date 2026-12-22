@@ -1,5 +1,12 @@
 // Настройки сайта. Меняются без пересборки.
 export const LOGO_PRESETS = {
+  'gaz-light-v3': {
+    logoSrc: 'img/gaz-light-v3.png?v=1',
+    logoDarkSrc: 'img/gaz-light-v3.png?v=1',
+    footerLogoSrc: 'img/gaz-light-v3.png?v=1',
+    faviconSrc: 'img/gaz-light-v3-favicon.png?v=1',
+    logoAlt: 'Gaz лайт',
+  },
   'gaz-light-v2': {
     logoSrc: 'img/gaz-light-v2.png?v=1',
     logoDarkSrc: 'img/gaz-light-v2.png?v=1',
@@ -34,7 +41,7 @@ export const LOGO_PRESETS = {
     logoAlt: 'RV',
   },
 };
-const ACTIVE_LOGO = 'gaz-light-v2';
+const ACTIVE_LOGO = 'gaz-light-v3';
 const _logo = LOGO_PRESETS[ACTIVE_LOGO] || LOGO_PRESETS.cutlery;
 
 export const CONFIG = {

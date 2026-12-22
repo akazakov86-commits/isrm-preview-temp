@@ -562,3 +562,7 @@ body.has-cookie-banner { padding-bottom: var(--cookie-banner-h, 0px); }
 .logo-img[src*="gaz-light-v2"] { height: 54px; width: auto; border-radius: 0; }
 .footer-logo-img[src*="gaz-light-v2"] { height: 52px; width: auto; border-radius: 0; filter: none; }
 @media (max-width: 600px) { .logo-img[src*="gaz-light-v2"] { height: 42px; } .footer-logo-img[src*="gaz-light-v2"] { height: 42px; } }
+/* Логотип «Gaz лайт» v3 (PNG с прозрачным фоном) */
+.logo-img[src*="gaz-light-v3"] { height: 54px; width: auto; border-radius: 0; }
+.footer-logo-img[src*="gaz-light-v3"] { height: 52px; width: auto; border-radius: 0; filter: none; }
+@media (max-width: 600px) { .logo-img[src*="gaz-light-v3"] { height: 42px; } .footer-logo-img[src*="gaz-light-v3"] { height: 42px; } }
