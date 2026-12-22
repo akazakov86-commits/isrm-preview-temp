@@ -80,7 +80,7 @@ if (!p) {
       </section>
     </div>
     ${similar.length ? `<section class="block"><h2>Другие товары раздела «${esc(node.name)}»</h2><div class="related">
-      ${similar.slice(0, 4).map((x) => `<div class="pcard"><a class="pimg" href="${productUrl(x)}" tabindex="-1">${productThumb(data, x)}</a><div class="pbody"><div class="pbrand">${esc(x.brand)}</div><a class="pname" href="${productUrl(x)}">${esc(x.name)}</a><div class="pbuy"><div class="pprice">${fmtPrice(x.price)}</div></div></div></div>`).join('')}
+      ${similar.slice(0, 6).map((x) => { const inC = cart.qty(x.id); return `<article class="pcard" data-id="${esc(x.id)}"><a class="pimg" href="${productUrl(x)}" tabindex="-1" aria-hidden="true">${productThumb(data, x)}</a><div class="pbody"><div class="pbrand">${esc(x.brand)}</div><a class="pname" href="${productUrl(x)}">${esc(x.name)}</a><div class="pbuy"><div class="pprice">${fmtPrice(x.price)} <small>/ ${esc(x.unit)}</small></div><button class="btn btn-accent btn-sm" type="button" data-add data-id="${esc(x.id)}">${icon('cart')} ${inC ? `В корзине (${inC})` : 'В корзину'}</button></div></div></article>`; }).join('')}
     </div></section>` : ''}
   </div>`;
 
@@ -112,7 +112,32 @@ if (!p) {
     if (buy) buy.href = `order.html?scenario=single&id=${encodeURIComponent(p.id)}&qty=${q}`;
     const inC = cart.qty(p.id);
     $('#inCart').innerHTML = inC ? `В корзине: ${inC} ${esc(p.unit)}. · <a href="cart.html">перейти в корзину</a>` : '';
+    main.querySelectorAll('.related [data-add]').forEach((btn) => {
+      if (btn.classList.contains('is-added')) return;
+      const n = cart.qty(btn.dataset.id);
+      btn.innerHTML = `${icon('cart')} ${n ? `В корзине (${n})` : 'В корзину'}`;
+    });
   };
+  const relEl = $('.related');
+  if (relEl) {
+    relEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-add]');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const x = data.byId.get(btn.dataset.id);
+      if (!x) return;
+      cart.add(x.id, 1);
+      toast(`Добавлено в корзину: 1 ${esc(x.unit)}. <a href="cart.html">Перейти</a>`);
+      btn.classList.add('is-added');
+      btn.innerHTML = `${icon('check')} В корзине (${cart.qty(x.id)})`;
+      setTimeout(() => {
+        btn.classList.remove('is-added');
+        const n = cart.qty(x.id);
+        btn.innerHTML = `${icon('cart')} ${n ? `В корзине (${n})` : 'В корзину'}`;
+      }, 1200);
+    });
+  }
   $('#qty').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; inp.value = Math.max(1, getQ() + Number(b.dataset.d)); refresh(); });
   inp.addEventListener('input', refresh);
   inp.addEventListener('change', () => { inp.value = getQ(); refresh(); });
