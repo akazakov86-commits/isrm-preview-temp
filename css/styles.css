@@ -801,3 +801,56 @@ html.lb-open, html.lb-open body { overflow: hidden; }
 
 /* ===== «Оглавление каталога»: без серых кругов за картинками разделов, остаётся только картинка с той же механикой (Алексей, 26.12.2026) ===== */
 .sec-media::before { display: none; }
+
+/* ===== Главная: новый широкий баннер 1920×260 (Алексей, 26.12.2026).
+   Полоса прежней высоты (259 px десктоп, 220 px мобильный), картинка целиком без обрезки:
+   ширина картинки = min(ширина окна, ширина при полной высоте полосы). Поля сверху/снизу и по бокам — растянутые крайние пиксели баннера. ===== */
+.home-banner-link { align-items: center; }
+.home-banner-vfill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  z-index: 0;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+.home-banner-vfill-top { top: 0; }
+.home-banner-vfill-bottom { bottom: 0; }
+.home-banner-edge { position: relative; z-index: 0; }
+.home-banner-link picture {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+}
+.home-banner-link picture img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 259px;
+  aspect-ratio: 1920 / 260;
+  object-fit: contain;
+}
+@media (max-width: 860px) {
+  .home-banner-link picture img { max-height: 220px; }
+}
+/* Мобильный: широкий баннер 7,4:1 при полной ширине становится полоской ~53 px с нечитаемым текстом.
+   Поэтому на экранах до 860 px показываем левую часть баннера (весь текст) крупнее, ~100 px высотой, без обрезки заголовка. */
+@media (max-width: 860px) {
+  .home-banner-link picture { width: 100%; overflow: hidden; }
+  .home-banner-link picture img {
+    width: 192%;
+    max-width: none;
+    height: auto;
+    margin-left: 0;
+  }
+}
+
+/* ===== «Оглавление каталога» на главной — по центру (Алексей, 26.12.2026). Сетка разделов ниже не меняется. ===== */
+.toc-heading, .toc-heading-static { text-align: center; }
