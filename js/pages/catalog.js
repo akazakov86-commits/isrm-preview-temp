@@ -52,7 +52,7 @@ let st = readState();
 let expandedFacets = new Set();       // раскрытые «Показать все»
 let treeOpen = new Set();             // вручную раскрытые узлы дерева
 let closedFacets = new Set();         // свёрнутые пользователем фильтры
-const commit = (opts) => { setQuery(toParams(st), opts); render(); };
+const commit = (opts) => { setQuery(toParams(st), opts); render(true); };
 
 /* ---------- скелет страницы ---------- */
 main.innerHTML = `
@@ -125,7 +125,63 @@ function compute() {
 
 /* ---------- рендер ---------- */
 let C;
-function render() {
+/* ---------- без скачков при выборе фильтров (Алексей, 26.12.2026) ----------
+   Перед перерисовкой запоминаем прокрутку окна, боковой панели и дерева, фокус и высоту блока подразделов;
+   после перерисовки возвращаем всё на место. Дерево разделов перерисовывается только при смене раздела/поиска. */
+let lastTreeKey = null;
+let subsReserved = 0;
+let subsReservedFor = null;
+function captureScroll() {
+  const ae = document.activeElement;
+  let focus = null;
+  if (ae && ae !== document.body && main.contains(ae)) {
+    if (ae.matches('input[data-k]')) focus = { sel: `input[data-k="${CSS.escape(ae.dataset.k)}"][value="${CSS.escape(ae.value)}"]` };
+    else if (ae.id) focus = { sel: '#' + CSS.escape(ae.id) };
+    else if (ae.matches('[data-more],[data-less]')) focus = { sel: ae.hasAttribute('data-more') ? `[data-more="${CSS.escape(ae.dataset.more)}"]` : `[data-less="${CSS.escape(ae.dataset.less)}"]`, alt: ae.hasAttribute('data-more') ? `[data-less="${CSS.escape(ae.dataset.more)}"]` : `[data-more="${CSS.escape(ae.dataset.less)}"]` };
+  }
+  return {
+    y: window.scrollY, x: window.scrollX,
+    sb: $('#sidebar')?.scrollTop || 0,
+    ss: $('.sidebar-scroll')?.scrollTop || 0,
+    tw: $('.tree-wrap')?.scrollTop || 0,
+    focus,
+  };
+}
+function restoreScroll(sv) {
+  if (!sv) return;
+  const sb = $('#sidebar'), ss = $('.sidebar-scroll'), tw = $('.tree-wrap');
+  if (tw && tw.scrollTop !== sv.tw) tw.scrollTop = sv.tw;
+  if (ss && ss.scrollTop !== sv.ss) ss.scrollTop = sv.ss;
+  if (sb && sb.scrollTop !== sv.sb) sb.scrollTop = sv.sb;
+  if (sv.focus) {
+    const el = main.querySelector(sv.focus.sel) || (sv.focus.alt ? main.querySelector(sv.focus.alt) : null);
+    if (el && document.activeElement !== el) { try { el.focus({ preventScroll: true }); } catch (e) { /* старый браузер */ } }
+  }
+  if (window.scrollY !== sv.y || window.scrollX !== sv.x) window.scrollTo(sv.x, sv.y);
+}
+// если после фильтрации страница стала короче, удерживаем высоту, чтобы окно не подбросило вверх
+let heldSection = null;
+function holdPageHeight(sv) {
+  const layout = $('.catalog-layout');
+  if (!layout) return;
+  const key = `${st.s}|${st.q ? 1 : 0}`;
+  if (heldSection !== key) { layout.style.minHeight = ''; heldSection = key; }
+  if (!sv || sv.y <= 0) return;
+  const doc = document.documentElement;
+  const maxY = doc.scrollHeight - window.innerHeight;
+  if (maxY < sv.y) {
+    const cur = layout.getBoundingClientRect().height;
+    layout.style.minHeight = Math.ceil(cur + (sv.y - maxY)) + 'px';
+  }
+}
+function render(keepScroll = false) {
+  const sv = keepScroll ? captureScroll() : null;
+  renderInner();
+  holdPageHeight(sv);
+  restoreScroll(sv);
+  if (sv) requestAnimationFrame(() => restoreScroll(sv));
+}
+function renderInner() {
   C = compute();
   const { node, items } = C;
   const pages = Math.max(1, Math.ceil(items.length / CONFIG.pageSize));
@@ -141,7 +197,9 @@ function render() {
   if (!PAGE) document.title = title + ' — Каталог';
   $('#count').textContent = `${fmtNum(items.length)} ${plural(items.length, 'товар', 'товара', 'товаров')}`;
 
-  renderTree(); renderFilters(); renderChips(); renderSubs();
+  const treeKey = `${st.s}|${st.q ? 1 : 0}`;
+  if (treeKey !== lastTreeKey) { renderTree(); lastTreeKey = treeKey; }
+  renderFilters(); renderChips(); renderSubs();
   renderToolbar(); renderList(pages);
 }
 
@@ -237,9 +295,28 @@ function renderChips() {
 
 function renderSubs() {
   const { node } = C;
+  const box = $('#subs');
+  const key = `${st.s}|${st.q ? 1 : 0}`;
+  if (subsReservedFor !== key) { subsReserved = 0; subsReservedFor = key; box.style.minHeight = ''; }
   const show = node && node.children.length && !hasFilters() && !st.q;
-  $('#subs').innerHTML = show ? node.children.map((c) => `<a class="chip" href="${sectionUrl(c)}">${esc(c.name)} <small>${c.count}</small></a>`).join('') : '';
-  $('#subs').hidden = !show;
+  if (show) {
+    box.style.minHeight = '';
+    box.style.visibility = '';
+    box.hidden = false;
+    box.innerHTML = node.children.map((c) => `<a class="chip" href="${sectionUrl(c)}">${esc(c.name)} <small>${c.count}</small></a>`).join('');
+    subsReserved = Math.max(subsReserved, Math.round(box.getBoundingClientRect().height));
+    return;
+  }
+  // при активных фильтрах подразделы скрываются, но место под ними остаётся — список товаров не прыгает вверх
+  if (node && node.children.length && !st.q && subsReserved > 0) {
+    box.innerHTML = '';
+    box.hidden = false;
+    box.style.visibility = 'hidden';
+    box.style.minHeight = subsReserved + 'px';
+    return;
+  }
+  box.innerHTML = '';
+  box.hidden = true;
 }
 
 function renderToolbar() {
@@ -309,8 +386,8 @@ main.addEventListener('click', (e) => {
   if (t.closest('[data-rm-price]')) { st.pmin = st.pmax = null; st.page = 1; commit(); return; }
   const rm = t.closest('[data-rm-k]');
   if (rm) { st.f[rm.dataset.rmK]?.delete(rm.dataset.rmV); st.page = 1; commit(); return; }
-  const more = t.closest('[data-more]'); if (more) { expandedFacets.add(more.dataset.more); renderFilters(); return; }
-  const less = t.closest('[data-less]'); if (less) { expandedFacets.delete(less.dataset.less); renderFilters(); return; }
+  const more = t.closest('[data-more]'); if (more) { const sv = captureScroll(); expandedFacets.add(more.dataset.more); renderFilters(); restoreScroll(sv); return; }
+  const less = t.closest('[data-less]'); if (less) { const sv = captureScroll(); expandedFacets.delete(less.dataset.less); renderFilters(); restoreScroll(sv); return; }
   const tg = t.closest('.tree .tgl:not(.tgl-none)');
   if (tg) { const li = tg.closest('li'); const id = li.dataset.id; li.classList.toggle('open'); tg.setAttribute('aria-expanded', li.classList.contains('open')); if (li.classList.contains('open')) treeOpen.add(id); else treeOpen.delete(id); return; }
   const pg = t.closest('[data-page]');
@@ -346,7 +423,7 @@ main.addEventListener('toggle', (e) => {
   const d = e.target; if (!d.matches?.('details.facet')) return;
   d.open ? closedFacets.delete(d.dataset.key) : closedFacets.add(d.dataset.key);
 }, true);
-window.addEventListener('popstate', () => { st = readState(); render(); });
+window.addEventListener('popstate', () => { st = readState(); render(true); });
 window.addEventListener('storage', () => { if (C) renderList(Math.max(1, Math.ceil(C.items.length / CONFIG.pageSize))); });  // корзина изменена в другой вкладке
 
 render();

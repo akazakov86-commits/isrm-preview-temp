@@ -771,7 +771,7 @@ html.lb-open, html.lb-open body { overflow: hidden; }
   display: block;
   height: 100%;
   width: auto;
-  max-width: 100vw;
+  max-width: 100%;
   aspect-ratio: auto;
   object-fit: contain;
 }
@@ -854,3 +854,12 @@ html.lb-open, html.lb-open body { overflow: hidden; }
 
 /* ===== «Оглавление каталога» на главной — по центру (Алексей, 26.12.2026). Сетка разделов ниже не меняется. ===== */
 .toc-heading, .toc-heading-static { text-align: center; }
+
+/* ===== Каталог: без скачков при выборе фильтров (Алексей, 26.12.2026) ===== */
+html { scrollbar-gutter: stable; }
+.sidebar, .sidebar-scroll, .tree-wrap, .catalog-layout, #list, #chips, #subs { overflow-anchor: none; }
+/* строка выбранных фильтров занимает место всегда — её появление не сдвигает список товаров */
+.active-chips { min-height: 34px; }
+/* выбранные фильтры — одной строкой с горизонтальной прокруткой, чтобы высота строки не менялась */
+.active-chips { flex-wrap: nowrap; overflow-x: auto; height: 34px; scrollbar-width: thin; }
+.active-chips > * { flex: none; }
