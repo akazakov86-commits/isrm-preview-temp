@@ -675,3 +675,76 @@ html.lb-open, html.lb-open body { overflow: hidden; }
 .sec-card ul.sec-list ul.sec-sub li { padding-left: 12px; }
 .sec-card ul.sec-list ul.sec-sub li::before { width: 4px; height: 4px; top: 7px; background: #c3ccd8; }
 .sec-card ul.sec-list ul.sec-sub li a { font-size: 13px; color: #5b6472; }
+
+/* ===== Главная: слайдер баннеров на месте блока «Каталог инженерных систем» (просьба Алексея, 26.12.2026) ===== */
+.home-banner-slot { margin-top: 24px; }
+.home-banner-slider { position: relative; width: 100%; }
+.home-banner-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0b2545;
+  touch-action: pan-y;
+}
+.home-banner-track {
+  display: flex;
+  transition: transform 0.45s ease;
+  will-change: transform;
+}
+.home-banner-slide { flex: 0 0 100%; min-width: 0; }
+.home-banner-link { display: block; cursor: pointer; }
+.home-banner-link picture { display: block; }
+.home-banner-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1344 / 756;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.home-banner-link:focus-visible { outline: 3px solid var(--color-focus, #1766d1); outline-offset: -3px; border-radius: 16px; }
+.home-banner-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1766d1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  transition: background 0.2s ease;
+}
+.home-banner-arrow:hover { background: #fff; }
+.home-banner-arrow svg { width: 22px; height: 22px; }
+.home-banner-prev { left: 16px; }
+.home-banner-next { right: 16px; }
+.home-banner-dots { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.home-banner-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: #c9d2df;
+  cursor: pointer;
+  transition: background 0.2s ease, width 0.2s ease;
+}
+.home-banner-dot.is-active { background: #1766d1; width: 26px; border-radius: 5px; }
+.home-banner-slider + .container .toc-heading, .home-banner-slot + .container .toc-heading { margin-top: 28px; }
+@media (prefers-reduced-motion: reduce) { .home-banner-track { transition: none; } }
+@media (max-width: 860px) {
+  .home-banner-slot { margin-top: 16px; }
+  .home-banner-viewport { border-radius: 12px; }
+  .home-banner-arrow { width: 34px; height: 34px; }
+  .home-banner-arrow svg { width: 18px; height: 18px; }
+  .home-banner-prev { left: 8px; }
+  .home-banner-next { right: 8px; }
+  .home-banner-slot + .container .toc-heading { margin-top: 20px; }
+}

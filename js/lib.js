@@ -484,3 +484,101 @@ export function initProductTabs(root = document) {
     if (current) activate(current.dataset.tab);
   });
 }
+
+/* ---------- слайдер баннеров на главной (конфиг: data/banners.json) ---------- */
+const BANNER_FALLBACK = { autoplayMs: 6000, slides: [{ image: 'img/banners/banner-1.jpg', webp: 'img/banners/banner-1.webp', width: 1344, height: 756, alt: 'Каталог инженерных систем — инженерная сантехника', href: 'catalog.html' }] };
+export async function loadBanners(base = '') {
+  try {
+    const r = await fetch(base + 'data/banners.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    if (Array.isArray(j.slides) && j.slides.length) return j;
+  } catch (e) { /* запасной вариант ниже */ }
+  return BANNER_FALLBACK;
+}
+export function bannerSliderHtml(cfg, { staticSite = false, base = '' } = {}) {
+  const slides = (cfg?.slides || []).filter((s) => s && s.image);
+  if (!slides.length) return '';
+  const multi = slides.length > 1;
+  const items = slides.map((s, i) => {
+    const href = (staticSite && s.staticHref) || s.href || (staticSite ? '/katalog/' : 'catalog.html');
+    const pic = `<picture>${s.webp ? `<source srcset="${esc(base + s.webp)}" type="image/webp" />` : ''}<img src="${esc(base + s.image)}" alt="${esc(s.alt || '')}" width="${Number(s.width) || 1344}" height="${Number(s.height) || 756}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" draggable="false" /></picture>`;
+    return `<div class="home-banner-slide${i === 0 ? ' is-active' : ''}" role="group" aria-roledescription="слайд" aria-label="${i + 1} из ${slides.length}"${i === 0 ? '' : ' aria-hidden="true"'}><a class="home-banner-link" href="${esc(href)}" draggable="false">${pic}</a></div>`;
+  }).join('');
+  const arrows = multi ? `<button type="button" class="home-banner-arrow home-banner-prev" data-banner-prev aria-label="Предыдущий баннер"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="home-banner-arrow home-banner-next" data-banner-next aria-label="Следующий баннер"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>` : '';
+  const dots = multi ? `<div class="home-banner-dots" role="tablist" aria-label="Выбор баннера">${slides.map((_, i) => `<button type="button" class="home-banner-dot${i === 0 ? ' is-active' : ''}" data-banner-dot="${i}" aria-label="Баннер ${i + 1}" aria-selected="${i === 0}"></button>`).join('')}</div>` : '';
+  return `<section class="home-banner-slider${multi ? ' is-multi' : ' is-single'}" data-banner-slider data-autoplay="${Number(cfg.autoplayMs) || 6000}" aria-roledescription="карусель" aria-label="Баннеры"><h1 class="sr-only">Каталог инженерных систем</h1><div class="home-banner-viewport"><div class="home-banner-track">${items}</div>${arrows}</div>${dots}</section>`;
+}
+export function initBannerSlider(root = document) {
+  root.querySelectorAll('[data-banner-slider]').forEach((box) => {
+    if (box.__bannerBound) return;
+    box.__bannerBound = true;
+    const track = box.querySelector('.home-banner-track');
+    const slides = [...box.querySelectorAll('.home-banner-slide')];
+    const dots = [...box.querySelectorAll('[data-banner-dot]')];
+    const viewport = box.querySelector('.home-banner-viewport');
+    if (!track || slides.length < 2) return;
+    let idx = 0;
+    let timer = null;
+    const delay = Number(box.dataset.autoplay) || 6000;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const show = (n) => {
+      idx = (n + slides.length) % slides.length;
+      track.style.transform = `translateX(${-idx * 100}%)`;
+      slides.forEach((s, i) => {
+        s.classList.toggle('is-active', i === idx);
+        if (i === idx) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+        const a = s.querySelector('a');
+        if (a) a.tabIndex = i === idx ? 0 : -1;
+      });
+      dots.forEach((d, i) => { d.classList.toggle('is-active', i === idx); d.setAttribute('aria-selected', i === idx ? 'true' : 'false'); });
+    };
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+    const start = () => { stop(); if (!reduce && !document.hidden) timer = setInterval(() => show(idx + 1), delay); };
+    const go = (n) => { show(n); start(); };
+    box.querySelector('[data-banner-prev]')?.addEventListener('click', () => go(idx - 1));
+    box.querySelector('[data-banner-next]')?.addEventListener('click', () => go(idx + 1));
+    dots.forEach((d) => d.addEventListener('click', () => go(Number(d.dataset.bannerDot))));
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); }
+    });
+    // свайп пальцем или мышью; после свайпа клик по ссылке не срабатывает
+    let x0 = null, y0 = null, dx = 0, dragged = false, pid = null;
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      x0 = e.clientX; y0 = e.clientY; dx = 0; dragged = false; pid = e.pointerId;
+      stop();
+    });
+    viewport.addEventListener('pointermove', (e) => {
+      if (x0 == null || e.pointerId !== pid) return;
+      dx = e.clientX - x0;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - y0)) {
+        dragged = true;
+        track.style.transition = 'none';
+        track.style.transform = `translateX(calc(${-idx * 100}% + ${dx}px))`;
+      }
+    });
+    const end = (e) => {
+      if (x0 == null || (e.pointerId != null && e.pointerId !== pid)) return;
+      track.style.transition = '';
+      const threshold = Math.min(80, viewport.clientWidth * 0.15);
+      if (dragged && Math.abs(dx) > threshold) show(idx + (dx < 0 ? 1 : -1)); else show(idx);
+      x0 = null; pid = null;
+      start();
+      setTimeout(() => { dragged = false; }, 0);
+    };
+    viewport.addEventListener('pointerup', end);
+    viewport.addEventListener('pointercancel', end);
+    viewport.addEventListener('pointerleave', (e) => { if (x0 != null && e.pointerType === 'mouse') end(e); });
+    viewport.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); } }, true);
+    viewport.addEventListener('dragstart', (e) => e.preventDefault());
+    box.addEventListener('mouseenter', stop);
+    box.addEventListener('mouseleave', start);
+    box.addEventListener('focusin', stop);
+    box.addEventListener('focusout', start);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    show(0);
+    start();
+  });
+}

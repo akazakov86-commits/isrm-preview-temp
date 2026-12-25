@@ -1,7 +1,8 @@
 import { initLayout } from '../layout.js';
-import { $, esc, fmtNum, plural, sectionUrl, icon } from '../lib.js';
+import { $, esc, fmtNum, plural, sectionUrl, icon, loadBanners, bannerSliderHtml, initBannerSlider } from '../lib.js';
 
 const data = await initLayout();
+const banners = await loadBanners();
 const total = data.products.length;
 const d = data.meta.priceDate ? data.meta.priceDate.split('-').reverse().join('.') : '';
 document.title = 'Каталог инженерных систем — оглавление';
@@ -36,18 +37,7 @@ function sectionPhoto(sec) {
 }
 
 $('#main').innerHTML = `
-  <section class="hero">
-    <div class="container">
-      <h1>Каталог инженерных систем</h1>
-      <p>Отопление, водоснабжение и водоотведение: трубы и фитинги, коллекторы, арматура, насосное оборудование. Выберите товары, добавьте в корзину и отправьте заявку — менеджер подтвердит наличие и стоимость.</p>
-      <div class="hero-stats">
-        <div><b>${fmtNum(total)}</b><span>${plural(total, 'товар', 'товара', 'товаров')}</span></div>
-        <div><b>${data.sections.length}</b><span>${plural(data.sections.length, 'раздел', 'раздела', 'разделов')}</span></div>
-        <div><b>${data.brands.length}</b><span>${plural(data.brands.length, 'бренд', 'бренда', 'брендов')}</span></div>
-        <div><b>${esc(d)}</b><span>дата прайс-листа</span></div>
-      </div>
-    </div>
-  </section>
+  <div class="container home-banner-slot">${bannerSliderHtml(banners)}</div>
   <div class="container">
     <h2 class="toc-heading">Оглавление каталога</h2>
     <div class="section-grid">
@@ -71,3 +61,4 @@ $('#main').innerHTML = `
       <a class="chip" href="catalog.html"><b>Все товары</b> <small>${fmtNum(total)}</small></a>
     </div>
   </div>`;
+initBannerSlider(document);

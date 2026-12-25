@@ -1,0 +1,14 @@
+{
+  "autoplayMs": 6000,
+  "slides": [
+    {
+      "image": "img/banners/banner-1.jpg",
+      "webp": "img/banners/banner-1.webp",
+      "width": 1344,
+      "height": 756,
+      "alt": "Каталог инженерных систем — инженерная сантехника. Всё для водоснабжения, отопления и канализации. Перейти в каталог",
+      "href": "catalog.html",
+      "staticHref": "/katalog/"
+    }
+  ]
+}
