@@ -159,25 +159,31 @@ function restoreScroll(sv) {
   }
   if (window.scrollY !== sv.y || window.scrollX !== sv.x) window.scrollTo(sv.x, sv.y);
 }
-// если после фильтрации страница стала короче, удерживаем высоту, чтобы окно не подбросило вверх
-let heldSection = null;
-function holdPageHeight(sv) {
+// Если после фильтрации список товаров стал коротким и найденные товары оказались выше окна
+// (пользователь прокрутил длинный список далеко вниз), показываем начало списка — без пустого места снизу.
+// Внутренняя прокрутка левой панели при этом сохраняется.
+function revealResultsIfAbove(sv) {
   const layout = $('.catalog-layout');
-  if (!layout) return;
-  const key = `${st.s}|${st.q ? 1 : 0}`;
-  if (heldSection !== key) { layout.style.minHeight = ''; heldSection = key; }
+  if (layout && layout.style.minHeight) layout.style.minHeight = '';
   if (!sv || sv.y <= 0) return;
-  const doc = document.documentElement;
-  const maxY = doc.scrollHeight - window.innerHeight;
-  if (maxY < sv.y) {
-    const cur = layout.getBoundingClientRect().height;
-    layout.style.minHeight = Math.ceil(cur + (sv.y - maxY)) + 'px';
+  const list = $('#list');
+  if (!list) return;
+  const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 68;
+  const lr = list.getBoundingClientRect();
+  const maxY = document.documentElement.scrollHeight - window.innerHeight;
+  const listAbove = lr.bottom <= headerH + 8;          // весь список выше видимой области
+  const beyondEnd = sv.y > maxY + 1;                     // прежняя прокрутка дальше нового конца страницы
+  if (listAbove || (beyondEnd && lr.top < headerH)) {
+    const sec = list.closest('section') || list;
+    const top = Math.max(0, Math.round(sec.getBoundingClientRect().top + window.scrollY - headerH - 12));
+    window.scrollTo(sv.x, Math.min(top, Math.max(0, maxY)));
+    sv.y = window.scrollY;                              // restoreScroll не вернёт старую прокрутку
   }
 }
 function render(keepScroll = false) {
   const sv = keepScroll ? captureScroll() : null;
   renderInner();
-  holdPageHeight(sv);
+  revealResultsIfAbove(sv);
   restoreScroll(sv);
   if (sv) requestAnimationFrame(() => restoreScroll(sv));
 }

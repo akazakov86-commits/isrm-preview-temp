@@ -151,6 +151,7 @@ textarea.input { height: auto; min-height: 96px; padding: var(--space-2) var(--s
 .catalog-layout { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); gap: var(--space-5); align-items: start; padding-bottom: var(--space-7); }
 .sidebar { position: sticky; top: calc(var(--header-h) + var(--space-3)); max-height: calc(100vh - var(--header-h) - var(--space-5)); overflow: auto; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
 .sidebar-head { display: none; }
+.sidebar-foot { display: none; }
 .sb-block { padding: var(--space-4); border-bottom: 1px solid var(--color-border); }
 .sb-block:last-child { border-bottom: 0; }
 .sb-title { font-weight: var(--fw-bold); margin-bottom: var(--space-3); display: flex; justify-content: space-between; align-items: center; }
@@ -857,7 +858,7 @@ html.lb-open, html.lb-open body { overflow: hidden; }
 
 /* ===== Каталог: без скачков при выборе фильтров (Алексей, 26.12.2026) ===== */
 html { scrollbar-gutter: stable; }
-.sidebar, .sidebar-scroll, .tree-wrap, .catalog-layout, #list, #chips, #subs { overflow-anchor: none; }
+.sidebar, .sidebar-scroll, .tree-wrap, .catalog-layout, #list, #chips, #subs, #filters, #tree, #pager { overflow-anchor: none; }
 /* строка выбранных фильтров занимает место всегда — её появление не сдвигает список товаров */
 .active-chips { min-height: 34px; }
 /* выбранные фильтры — одной строкой с горизонтальной прокруткой, чтобы высота строки не менялась */
