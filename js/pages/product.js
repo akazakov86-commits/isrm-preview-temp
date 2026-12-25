@@ -26,6 +26,12 @@ if (!p) {
     const v = p.params[k]; if (v == null) continue;
     rows.push([def.label, esc(v) + (def.unit ? ' ' + esc(def.unit) : '')]);
   }
+  // характеристики, записанные в params под своим названием (MY HEAT)
+  for (const [k, v] of Object.entries(p.params || {})) {
+    if (k in data.paramDefs || k === 'Бренд' || k === 'Артикул' || v == null || v === '') continue;
+    if (rows.some((r) => String(r[0]).toLowerCase() === String(k).toLowerCase())) continue;
+    rows.push([k, esc(v)]);
+  }
   rows.push(['Единица измерения', esc(p.unit)]);
   rows.push(['Наличие', p.avail === 'stock' ? 'В наличии на складе' : 'Под заказ']);
   const ph = [['Страна производства'], ['Масса, кг'], ['Гарантия'], ['Габаритные размеры']];

@@ -5,7 +5,7 @@ import { $, $$, esc, fmtPrice, fmtNum, plural, cart, toast, loadData, searchProd
 const pageEl = document.getElementById('page-data');
 const PAGE = pageEl ? JSON.parse(pageEl.textContent) : {};
 window.__PAGE = PAGE;
-const FILTER_KEYS = ['s', 'q', 'sort', 'view', 'page', 'pmin', 'pmax', 'brand', 'series', 'kind', 'dn', 'pn', 'size', 'conn', 'material', 'handle', 'outputs', 'power', 'volume', 'voltage', 'qmax', 'hmax', 'dpipe', 'pipe_d', 'insul', 'color', 'width', 'thread', 'conn_type', 'fullbore', 'orient', 'system', 'joint', 'sdr', 'reinforced', 'flowmeters', 'outlet_conn', 'power_w', 'pump_type', 'mount_len', 'cartridge', 'micron', 'purpose', 'coating', 'avail', 'boiler_type', 'install', 'circuits', 'chamber', 'condensing', 'flue_d', 'wh_type', 'mount', 'heater_type', 'tank_material'];
+const FILTER_KEYS = ['s', 'q', 'sort', 'view', 'page', 'pmin', 'pmax', 'brand', 'series', 'kind', 'dn', 'pn', 'size', 'conn', 'material', 'handle', 'outputs', 'power', 'volume', 'voltage', 'qmax', 'hmax', 'dpipe', 'pipe_d', 'insul', 'color', 'width', 'thread', 'conn_type', 'fullbore', 'orient', 'system', 'joint', 'sdr', 'reinforced', 'flowmeters', 'outlet_conn', 'power_w', 'pump_type', 'mount_len', 'cartridge', 'micron', 'purpose', 'coating', 'avail', 'boiler_type', 'install', 'circuits', 'chamber', 'condensing', 'flue_d', 'wh_type', 'mount', 'heater_type', 'tank_material', 'sensor_conn', 'wifi'];
 
 $$('[data-js]').forEach((el) => { el.hidden = false; });
 
