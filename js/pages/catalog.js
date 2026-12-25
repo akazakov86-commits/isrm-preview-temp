@@ -1,5 +1,5 @@
 import { CONFIG } from '../config.js';
-import { $, $$, esc, icon, fmtPrice, fmtNum, plural, getQuery, setQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, availBadge, placeholderImg, searchProducts, cmpValues, boot, P, cardStepper, productThumb, fmtProductPrice } from '../lib.js';
+import { $, $$, esc, icon, fmtPrice, fmtNum, plural, getQuery, setQuery, cart, toast, articleOf, artCopyHtml, initSkuCopy, breadcrumbs, sectionUrl, productUrl, availBadge, placeholderImg, searchProducts, cmpValues, boot, P, cardStepper, productThumb, fmtProductPrice } from '../lib.js';
 
 const data = await boot();
 const main = $('#main');
@@ -334,7 +334,7 @@ function card(p) {
       <div class="pinfo">
         <div class="pbrand">${esc(p.brand)}${p.series ? ' · ' + esc(p.series) : ''}</div>
         <a class="pname" href="${productUrl(p)}">${esc(p.name)}</a>
-        <div class="part">Арт. ${esc(articleOf(p))} ${availBadge(p)}</div>
+        <div class="part">${artCopyHtml(articleOf(p))} ${availBadge(p)}</div>
       </div>
       <div class="pbuy${inC ? ' in-cart' : ''}">
         <div class="pprice">${fmtProductPrice(p)}${(Number(p.price) || 0) ? ` <small>/ ${esc(p.unit)}</small>` : ''}</div>
@@ -427,3 +427,4 @@ window.addEventListener('popstate', () => { st = readState(); render(true); });
 window.addEventListener('storage', () => { if (C) renderList(Math.max(1, Math.ceil(C.items.length / CONFIG.pageSize))); });  // корзина изменена в другой вкладке
 
 render();
+initSkuCopy(document);

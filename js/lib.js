@@ -394,6 +394,11 @@ export function skuCopyHtml(sku) {
   if (!s || s === '—') return '<b>' + esc(s) + '</b>';
   return '<button type="button" class="sku-copy" data-copy-sku="' + esc(s) + '" title="Нажмите, чтобы скопировать артикул" aria-label="Скопировать артикул ' + esc(s) + '"><b>' + esc(s) + '</b>' + COPY_ICON + '</button><span class="sku-copied" role="status" aria-live="polite" hidden>Скопировано</span>';
 }
+export function artCopyHtml(article, prefix = 'Арт. ') {
+  const s = String(article ?? '').trim();
+  if (!s || s === '—') return esc(prefix) + esc(s);
+  return esc(prefix) + '<span class="sku-wrap art-copy-wrap"><button type="button" class="sku-copy art-copy" data-copy-sku="' + esc(s) + '" title="Нажмите, чтобы скопировать артикул" aria-label="Скопировать артикул ' + esc(s) + '"><b>' + esc(s) + '</b>' + COPY_ICON + '</button><span class="sku-copied" role="status" aria-live="polite" hidden>Скопировано</span></span>';
+}
 async function copyTextSafe(text) {
   try {
     if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
@@ -420,6 +425,7 @@ export function initSkuCopy(root = document) {
     const btn = e.target.closest?.('[data-copy-sku]');
     if (!btn) return;
     e.preventDefault();
+    e.stopPropagation();
     const sku = (btn.dataset.copySku || '').trim();
     if (!sku) return;
     const ok = await copyTextSafe(sku);

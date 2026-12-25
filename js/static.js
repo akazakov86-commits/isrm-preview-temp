@@ -1,6 +1,6 @@
 // Прогрессивное улучшение статических страниц (site-static/): корзина, поиск с подсказками,
 // меню каталога и подключение приложения фильтров. Без JS страницы остаются читаемыми и ссылки работают.
-import { $, $$, esc, fmtPrice, fmtNum, plural, cart, toast, loadData, searchProducts, productUrl, searchUrl, articleOf, icon, P, initLightbox, syncCardSteppers, initGalleryRail, initSkuCopy, initProductTabs, initBannerSlider } from './lib.js';
+import { $, $$, esc, fmtPrice, fmtNum, plural, cart, toast, loadData, searchProducts, productUrl, searchUrl, articleOf, icon, P, initLightbox, syncCardSteppers, initGalleryRail, initSkuCopy, artCopyHtml, initProductTabs, initBannerSlider } from './lib.js';
 
 const pageEl = document.getElementById('page-data');
 const PAGE = pageEl ? JSON.parse(pageEl.textContent) : {};
@@ -54,7 +54,7 @@ if (input) {
     data = data || await loadData();
     const res = searchProducts(data, q);
     if (!res.length) { box.innerHTML = '<div class="s-empty">Ничего не найдено</div>'; box.hidden = false; return; }
-    box.innerHTML = res.slice(0, 6).map((p) => `<a class="s-item" href="${productUrl(p)}"><span class="s-name">${esc(p.name)}</span><span class="s-art">Арт. ${esc(articleOf(p))}</span><span class="s-price">${fmtPrice(p.price)}</span></a>`).join('')
+    box.innerHTML = res.slice(0, 6).map((p) => `<a class="s-item" href="${productUrl(p)}"><span class="s-name">${esc(p.name)}</span><span class="s-art">${artCopyHtml(articleOf(p))}</span><span class="s-price">${fmtPrice(p.price)}</span></a>`).join('')
       + `<a class="s-all" href="${searchUrl(q)}">Все результаты: ${fmtNum(res.length)}</a>`;
     box.hidden = false; idx = -1;
   };

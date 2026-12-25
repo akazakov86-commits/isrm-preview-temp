@@ -151,4 +151,31 @@ import { CONFIG } from './config.js';
     setTimeout(syncThemeButtons, 300);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTheme); else initTheme();
+
+  // Плавающая кнопка «↑ Наверх» в правом нижнем углу (Алексей, 26.12.2026)
+  function initToTop() {
+    if (document.querySelector('.to-top')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'to-top';
+    btn.setAttribute('aria-label', 'Наверх');
+    btn.title = 'Наверх';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg><span class="to-top-label">Наверх</span>';
+    document.body.appendChild(btn);
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var show = window.scrollY > 300;
+      btn.classList.toggle('is-visible', show);
+      btn.setAttribute('aria-hidden', String(!show));
+      btn.tabIndex = show ? 0 : -1;
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    btn.addEventListener('click', function () {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+    update();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initToTop); else initToTop();
 })();

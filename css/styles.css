@@ -1061,3 +1061,82 @@ html[data-theme="dark"] .dlv-panel { background: var(--color-surface); }
 /* Поля ввода */
 html[data-theme="dark"] input, html[data-theme="dark"] textarea, html[data-theme="dark"] select { color-scheme: dark; }
 html[data-theme="dark"] .pimg img { filter: brightness(0.92); }
+
+/* ===== Плавающая кнопка «↑ Наверх» (Алексей, 26.12.2026) ===== */
+.to-top {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease, visibility .25s ease, background .15s ease, color .15s ease, border-color .15s ease, bottom .2s ease;
+}
+.to-top svg { width: 18px; height: 18px; flex: none; }
+.to-top.is-visible { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+.to-top:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-contrast); }
+.to-top:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+html[data-theme="dark"] .to-top { background: #1c2738; border-color: #374a63; color: #e7eef8; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+html[data-theme="dark"] .to-top svg { color: #6aa6ff; }
+html[data-theme="dark"] .to-top:hover { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+html[data-theme="dark"] .to-top:hover svg { color: #fff; }
+@media (max-width: 860px) {
+  .to-top { right: 14px; bottom: 16px; height: 40px; width: 40px; padding: 0; justify-content: center; }
+  .to-top .to-top-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .to-top svg { width: 20px; height: 20px; }
+  body.has-mobile-cart .to-top { bottom: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
+
+/* ===== Копирование артикула по клику везде: каталог, корзина, подсказки поиска, «Другие товары раздела» (Алексей, 26.12.2026) ===== */
+.sku-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sku-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.sku-copy b { color: var(--color-text); border-bottom: 1px dashed var(--color-border-strong); }
+.sku-copy:hover b, .sku-copy:focus-visible b { color: var(--color-accent); border-bottom-color: var(--color-accent); }
+.sku-copy:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.sku-copy .sku-copy-icon { width: 14px; height: 14px; color: var(--color-text-faint); flex: none; }
+.sku-copy:hover .sku-copy-icon { color: var(--color-accent); }
+.sku-copied {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.sku-copied[hidden] { display: none; }
+.sku-copied.is-error { background: var(--color-danger-soft); color: var(--color-danger); }
+.art-copy-wrap { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; position: relative; }
+.art-copy b { font-weight: inherit; }
+.part .art-copy, .cart-name-text .art-copy, .s-art .art-copy { font-size: inherit; }

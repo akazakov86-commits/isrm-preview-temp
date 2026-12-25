@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js';
-import { $, $$, esc, icon, loadData, cart, fmtPrice, fmtNum, searchProducts, productUrl, sectionUrl, plural, articleOf, fmtProductPrice } from './lib.js';
+import { $, $$, esc, icon, loadData, cart, fmtPrice, fmtNum, searchProducts, productUrl, sectionUrl, plural, articleOf, fmtProductPrice, artCopyHtml } from './lib.js';
 
 export async function initLayout({ active = '' } = {}) {
   const hdr = document.getElementById('app-header');
@@ -88,7 +88,7 @@ export async function initLayout({ active = '' } = {}) {
     if (q.length < 2) return closeSuggest();
     const res = searchProducts(data, q);
     if (!res.length) { box.innerHTML = '<div class="s-empty">Ничего не найдено</div>'; box.hidden = false; return; }
-    box.innerHTML = res.slice(0, 6).map((p) => `<a class="s-item" href="${productUrl(p)}"><span class="s-name">${esc(p.name)}</span><span class="s-art">Арт. ${esc(articleOf(p))}</span><span class="s-price">${fmtProductPrice(p)}</span></a>`).join('')
+    box.innerHTML = res.slice(0, 6).map((p) => `<a class="s-item" href="${productUrl(p)}"><span class="s-name">${esc(p.name)}</span><span class="s-art">${artCopyHtml(articleOf(p))}</span><span class="s-price">${fmtProductPrice(p)}</span></a>`).join('')
       + `<a class="s-all" href="catalog.html?q=${encodeURIComponent(q)}">Все результаты: ${fmtNum(res.length)}</a>`;
     box.hidden = false; idx = -1;
   }

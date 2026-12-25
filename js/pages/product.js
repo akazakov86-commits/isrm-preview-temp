@@ -1,5 +1,5 @@
 import { initLayout } from '../layout.js';
-import { $, esc, fmtPrice, getQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, icon, availBadge, placeholderImg , productImages, productThumb, initLightbox, cardStepper, productImagesFull, initGalleryRail, fmtProductPrice, isRubPriced, skuCopyHtml, initSkuCopy, initProductTabs } from '../lib.js';
+import { $, esc, fmtPrice, getQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, icon, availBadge, placeholderImg , productImages, productThumb, initLightbox, cardStepper, productImagesFull, initGalleryRail, fmtProductPrice, isRubPriced, skuCopyHtml, artCopyHtml, initSkuCopy, initProductTabs } from '../lib.js';
 
 const data = await initLayout();
 const id = getQuery().get('id');
@@ -93,7 +93,7 @@ if (!p) {
       </div>
     </div>
     ${similar.length ? `<section class="block"><h2>Другие товары раздела «${esc(node.name)}»</h2><div class="related">
-      ${similar.slice(0, 6).map((x) => { const inC = cart.qty(x.id); return `<article class="pcard" data-id="${esc(x.id)}"><a class="pimg" href="${productUrl(x)}" tabindex="-1" aria-hidden="true">${productThumb(data, x)}</a><div class="pbody"><div class="pbrand">${esc(x.brand)}</div><a class="pname" href="${productUrl(x)}">${esc(x.name)}</a><div class="pbuy${inC ? ' in-cart' : ''}"><div class="pprice">${fmtProductPrice(x)}${(Number(x.price) || 0) ? ` <small>/ ${esc(x.unit)}</small>` : ''}</div><button class="btn btn-accent btn-sm" type="button" data-add data-id="${esc(x.id)}">${icon('cart')} ${inC ? `В корзине (${inC})` : 'В корзину'}</button>${cardStepper(x.id, inC)}</div></div></article>`; }).join('')}
+      ${similar.slice(0, 6).map((x) => { const inC = cart.qty(x.id); return `<article class="pcard" data-id="${esc(x.id)}"><a class="pimg" href="${productUrl(x)}" tabindex="-1" aria-hidden="true">${productThumb(data, x)}</a><div class="pbody"><div class="pbrand">${esc(x.brand)}</div><div class="part part-related">${artCopyHtml(articleOf(x))}</div><a class="pname" href="${productUrl(x)}">${esc(x.name)}</a><div class="pbuy${inC ? ' in-cart' : ''}"><div class="pprice">${fmtProductPrice(x)}${(Number(x.price) || 0) ? ` <small>/ ${esc(x.unit)}</small>` : ''}</div><button class="btn btn-accent btn-sm" type="button" data-add data-id="${esc(x.id)}">${icon('cart')} ${inC ? `В корзине (${inC})` : 'В корзину'}</button>${cardStepper(x.id, inC)}</div></div></article>`; }).join('')}
     </div></section>` : ''}
   </div>`;
 

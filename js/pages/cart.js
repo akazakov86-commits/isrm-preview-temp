@@ -1,4 +1,4 @@
-import { $, $$, esc, icon, fmtPrice, fmtNum, plural, cart, articleOf, breadcrumbs, productUrl, boot, P, fmtProductPrice, productThumb } from '../lib.js';
+import { $, $$, esc, icon, fmtPrice, fmtNum, plural, cart, articleOf, artCopyHtml, initSkuCopy, breadcrumbs, productUrl, boot, P, fmtProductPrice, productThumb } from '../lib.js';
 
 const data = await boot();
 document.title = 'Корзина — Каталог';
@@ -71,7 +71,7 @@ function render() {
         <table class="cart-table"><thead><tr><th>№</th><th>Наименование</th><th class="c-num">Цена</th><th>Количество</th><th class="c-num">Сумма</th><th></th></tr></thead><tbody>
           ${lines.map((l, i) => `<tr data-id="${l.p.id}">
             <td class="c-n">${i + 1}</td>
-            <td class="c-name"><div class="cart-name-wrap"><a class="cart-thumb" href="${productUrl(l.p)}" tabindex="-1" aria-hidden="true">${productThumb(data, l.p)}</a><div class="cart-name-text"><a href="${productUrl(l.p)}">${esc(l.p.name)}</a><div class="part muted" style="font-size:12px">${esc(l.p.brand)} · арт. ${esc(articleOf(l.p))}</div></div></div></td>
+            <td class="c-name"><div class="cart-name-wrap"><a class="cart-thumb" href="${productUrl(l.p)}" tabindex="-1" aria-hidden="true">${productThumb(data, l.p)}</a><div class="cart-name-text"><a href="${productUrl(l.p)}">${esc(l.p.name)}</a><div class="part muted" style="font-size:12px">${esc(l.p.brand)} · ${artCopyHtml(articleOf(l.p), 'арт. ')}</div></div></div></td>
             <td class="c-num c-price">${fmtProductPrice(l.p)}${(Number(l.p.price) || 0) ? ` / ${esc(l.p.unit)}` : ''}</td>
             <td class="c-qty"><div class="qty qty-sm"><button type="button" data-d="-1" aria-label="Меньше">−</button><input type="number" min="1" max="9999" value="${l.qty}" aria-label="Количество" inputmode="numeric"/><button type="button" data-d="1" aria-label="Больше">+</button></div></td>
             <td class="c-num c-sum"><span class="row-sum">${(Number(l.p.price) || 0) ? (l.p.currency && l.p.currency !== 'RUB' ? fmtProductPrice({ ...l.p, price: l.sum }) : fmtPrice(l.sum)) : '—'}</span></td>
@@ -138,3 +138,4 @@ main.addEventListener('input', (e) => {
 });
 window.addEventListener('storage', render);
 render();
+initSkuCopy(document);
