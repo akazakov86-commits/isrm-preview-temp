@@ -301,8 +301,8 @@
      правый край на одной линии с блоком «Документы» и правым краем контейнера */
   .product-layout:not(.lower) > .pinfo-card > .buy-box {
     width: 100%;
-    max-width: none;
-    margin-left: 0;
+    max-width: 420px;
+    margin-left: auto;
     margin-right: 0;
     margin-top: var(--space-4);
     padding: 16px 20px;
@@ -323,13 +323,13 @@
     grid-row: 2;
     flex: none;
     width: 100%;
-    height: 47px;
+    height: 45px;
     margin: 0;
   }
   .product-layout:not(.lower) .buy-box #buyNow {
     grid-column: 3;
     grid-row: 2;
-    height: 47px;
+    height: 45px;
     white-space: nowrap;
     padding: 0 20px;
     border-radius: 8px;
@@ -343,4 +343,10 @@
   /* 3. «Документы»: одна колонка ~280 px, прижата к правому краю страницы */
   .product-layout.lower { grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; }
   .product-layout.lower .docs .doc { width: 100%; max-width: 100%; }
+}
+
+/* Блок покупки 420 px: строка цены и счётчика — цена слева, счётчик справа; «за метр» переносится под цену.
+   Вертикальные отступы уплотнены, чтобы блок остался компактным по высоте. */
+@media (min-width: 861px) {
+  .product-layout:not(.lower) > .pinfo-card > .buy-box { padding: 10px 20px; row-gap: 7px; }
 }
