@@ -264,3 +264,16 @@
   font-weight: 650;
   justify-content: center;
 }
+
+/* ===== Карточка товара: блок покупки на десктопе компактнее примерно в 2 раза по ширине (правка Алексея, 26.12.2026).
+   Блок остаётся справа внизу, на мобильном — на всю ширину, как раньше. ===== */
+@media (min-width: 861px) {
+  .product-layout:not(.lower) > .pinfo-card > .buy-box {
+    width: 270px;
+    max-width: 100%;
+    margin-left: auto;
+    box-sizing: border-box;
+    padding: 16px;
+  }
+  .product-layout:not(.lower) .buy-box .buy-note { margin-top: 12px; }
+}
