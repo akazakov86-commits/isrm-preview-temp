@@ -212,7 +212,7 @@ function mediaVariant(rec, want) {
   const v = Array.isArray(rec?.variants) ? rec.variants : [];
   if (!v.length) return '';
   const pick = want ? (v.find((a) => a.w >= want) || v[v.length - 1]) : v.reduce((a, b) => (b.w > a.w ? b : a));
-  return 'media/' + pick.path;
+  return (CONFIG.staticSite ? '/media/' : 'media/') + pick.path;
 }
 // полноразмерные варианты для lightbox (в том же порядке, что productImages)
 export function productImagesFull(data, p) {

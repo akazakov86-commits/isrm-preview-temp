@@ -667,3 +667,11 @@ html.lb-open, html.lb-open body { overflow: hidden; }
 @media (max-width: 600px) {
   .related { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------- новая структура каталога: третий уровень (подгруппы) ---------- */
+.cm-col ul.cm-sub { list-style: none; margin: 2px 0 6px; padding: 0 0 0 12px; border-left: 1px solid var(--color-border); }
+.cm-col ul.cm-sub li a { font-size: var(--fs-xs, 12px); padding: 2px 0; }
+.sec-card ul.sec-list ul.sec-sub { list-style: none; margin: 4px 0 2px; padding: 0 0 0 12px; display: grid; gap: 3px; }
+.sec-card ul.sec-list ul.sec-sub li { padding-left: 12px; }
+.sec-card ul.sec-list ul.sec-sub li::before { width: 4px; height: 4px; top: 7px; background: #c3ccd8; }
+.sec-card ul.sec-list ul.sec-sub li a { font-size: 13px; color: #5b6472; }

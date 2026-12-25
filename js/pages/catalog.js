@@ -7,10 +7,23 @@ const main = $('#main');
 const PAGE = window.__PAGE || null;
 const PAGE_SECTION = PAGE?.section || '';
 
-const FACET_ORDER = ['brand', 'series', 'kind', 'dn', 'pn', 'size', 'conn', 'material', 'handle', 'outputs', 'power', 'volume', 'voltage', 'qmax', 'hmax', 'dpipe', 'pipe_d', 'insul', 'color', 'width'];
-const ROOT_FACETS = ['brand', 'series', 'kind'];            // вне раздела — только общие фильтры
-const facetMeta = (k) => k === 'brand' ? { label: 'Бренд', unit: '' } : k === 'series' ? { label: 'Серия', unit: '' } : data.paramDefs[k];
-const facetVal = (p, k) => k === 'brand' ? p.brand : k === 'series' ? p.series : p.params[k];
+// Новые фильтры: значения товара лежат в p.filters, подписи — в filterDefs (filters.json),
+// список фильтров узла — в node.filtersAvailable (categories_tree.json).
+const FILTER_DEFS = data.filterDefs || {};
+const FACET_ORDER = [...new Set([...Object.keys(FILTER_DEFS), 'brand', 'series', 'kind', 'dn', 'pn', 'size', 'conn', 'material', 'handle', 'outputs', 'power', 'volume', 'voltage', 'qmax', 'hmax', 'dpipe', 'pipe_d', 'insul', 'color', 'width'])];
+const ROOT_FACETS = ['brand', 'avail'].filter((k) => !Object.keys(FILTER_DEFS).length || k in FILTER_DEFS);   // вне раздела — бренд и наличие
+const facetMeta = (k) => FILTER_DEFS[k] || (k === 'brand' ? { label: 'Бренд', unit: '' } : k === 'series' ? { label: 'Серия', unit: '' } : data.paramDefs[k]) || { label: k, unit: '' };
+const facetVal = (p, k) => {
+  if (p.filters && p.filters[k] != null) return p.filters[k];
+  if (k === 'brand') return p.brand;
+  if (k === 'series') return p.series;
+  return p.params ? p.params[k] : undefined;
+};
+function nodeFacetKeys(node) {
+  if (!node) return ROOT_FACETS;
+  const list = node.filtersAvailable || node.filters;
+  return Array.isArray(list) && list.length ? list : ROOT_FACETS;
+}
 const SORTS = { default: 'По прайс-листу', price_asc: 'Цена: по возрастанию', price_desc: 'Цена: по убыванию', name_asc: 'Название: А → Я', name_desc: 'Название: Я → А' };
 
 /* ---------- состояние <-> URL ---------- */
@@ -87,7 +100,7 @@ function compute() {
   const inFacets = (p, except) => FACET_ORDER.every((k) => k === except || !st.f[k]?.size || st.f[k].has(facetVal(p, k)));
   const items = scope.filter((p) => inPrice(p) && inFacets(p, null));
   // фасеты с «живыми» счётчиками: счёт по товарам, прошедшим все ОСТАЛЬНЫЕ фильтры и цену
-  const keys = (node || st.q ? FACET_ORDER : ROOT_FACETS);
+  const keys = node ? nodeFacetKeys(node) : (st.q ? [...new Set(data.sections.flatMap((s) => nodeFacetKeys(s)))] : ROOT_FACETS);
   const facets = [];
   for (const k of keys) {
     const all = new Set(scope.map((p) => facetVal(p, k)).filter((v) => v != null));
@@ -96,7 +109,8 @@ function compute() {
     const counts = new Map([...all].map((v) => [v, 0]));
     for (const p of scope) if (inPrice(p) && inFacets(p, k)) { const v = facetVal(p, k); if (v != null) counts.set(v, counts.get(v) + 1); }
     for (const v of st.f[k] || []) if (!counts.has(v)) counts.set(v, 0);
-    const vals = [...counts.keys()].sort(k === 'brand' || k === 'series' || k === 'kind' || k === 'material' || k === 'conn' ? (a, b) => String(a).localeCompare(String(b), 'ru') : cmpValues);
+    const textKeys = new Set(['brand', 'series', 'kind', 'material', 'conn', 'thread', 'conn_type', 'handle', 'fullbore', 'orient', 'system', 'joint', 'reinforced', 'color', 'flowmeters', 'outlet_conn', 'pump_type', 'cartridge', 'purpose', 'coating', 'avail']);
+    const vals = [...counts.keys()].sort(textKeys.has(k) ? (a, b) => String(a).localeCompare(String(b), 'ru') : cmpValues);
     facets.push({ key: k, meta: facetMeta(k), vals, counts });
   }
   // сортировка

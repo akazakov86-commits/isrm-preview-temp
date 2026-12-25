@@ -60,7 +60,7 @@ $('#main').innerHTML = `
           </a>
           <div class="sec-body">
             <h2><a href="${sectionUrl(s)}">${esc(s.name)}</a></h2>
-            <ul class="sec-list">${s.children.map((c) => `<li><a href="${sectionUrl(c)}">${esc(c.name)}</a></li>`).join('')}</ul>
+            <ul class="sec-list">${s.children.map((c) => `<li><a href="${sectionUrl(c)}">${esc(c.name)}</a>${c.children?.length ? `<ul class="sec-sub">${c.children.map((g) => `<li><a href="${sectionUrl(g)}">${esc(g.name)}</a></li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>
           </div>
         </article>`;
       }).join('')}

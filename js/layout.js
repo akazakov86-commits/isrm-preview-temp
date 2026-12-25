@@ -56,7 +56,7 @@ export async function initLayout({ active = '' } = {}) {
   /* меню каталога */
   $('#catalogMenuGrid').innerHTML = data.sections.map((s) => `
     <div class="cm-col"><h3><a href="${sectionUrl(s)}">${esc(s.name)}</a></h3>
-    <ul>${s.children.map((c) => `<li><a href="${sectionUrl(c)}"><span>${esc(c.name)}</span><span>${c.count}</span></a></li>`).join('')}</ul></div>`).join('');
+    <ul>${s.children.map((c) => `<li><a href="${sectionUrl(c)}"><span>${esc(c.name)}</span><span>${c.count}</span></a>${c.children?.length ? `<ul class="cm-sub">${c.children.map((g) => `<li><a href="${sectionUrl(g)}"><span>${esc(g.name)}</span><span>${g.count}</span></a></li>`).join('')}</ul>` : ''}</li>`).join('')}</ul></div>`).join('');
   const menu = $('#catalogMenu'), btn = $('#catalogBtn');
   const toggleMenu = (open) => { menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
   btn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(menu.hidden); });
