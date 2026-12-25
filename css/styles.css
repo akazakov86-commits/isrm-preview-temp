@@ -1141,3 +1141,10 @@ html[data-theme="dark"] .to-top:hover svg { color: #fff; }
 .art-copy-wrap { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; position: relative; }
 .art-copy b { font-weight: inherit; }
 .part .art-copy, .cart-name-text .art-copy, .s-art .art-copy { font-size: inherit; }
+
+/* Выбранные фильтры стоят в строке тулбара: пустая строка чипсов больше не даёт зазор над товарами,
+   а появление чипсов не сдвигает список вниз. */
+.toolbar .active-chips { flex: 1 1 0; min-width: 0; margin: 0; min-height: 0; height: 34px; }
+.toolbar .active-chips:empty { display: none; }
+.toolbar .spacer { display: none; }
+.toolbar select.input { margin-left: auto; }

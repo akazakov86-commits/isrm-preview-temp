@@ -12,6 +12,24 @@ const PAGE_SECTION = PAGE?.section || '';
 const FILTER_DEFS = data.filterDefs || {};
 const FACET_ORDER = [...new Set([...Object.keys(FILTER_DEFS), 'brand', 'series', 'kind', 'dn', 'pn', 'size', 'conn', 'material', 'handle', 'outputs', 'power', 'volume', 'voltage', 'qmax', 'hmax', 'dpipe', 'pipe_d', 'insul', 'color', 'width'])];
 const ROOT_FACETS = ['brand', 'avail'].filter((k) => !Object.keys(FILTER_DEFS).length || k in FILTER_DEFS);   // вне раздела — бренд и наличие
+const DN_INCH = { '10': '3/8"', '15': '1/2"', '20': '3/4"', '25': '1"', '32': '1 1/4"', '40': '1 1/2"', '50': '2"', '65': '2 1/2"', '80': '3"', '100': '4"' };
+// Дюймы показываем только там, где Ду относится к резьбовой арматуре и резьбовым фитингам.
+function dnInchesHere() {
+  const s = st.s || '';
+  if (s.startsWith('truby-i-fitingi/rezbovye-fitingi')) return true;
+  if (s === 'zapornaya-i-reguliruyuschaya-armatura/sharovye-krany/latunnye') return true;
+  if (s === 'zapornaya-i-reguliruyuschaya-armatura/sharovye-krany/s-elektroprivodom') return true;
+  if (s.startsWith('zapornaya-i-reguliruyuschaya-armatura/filtry-gruboy-ochistki')) return true;
+  if (s.startsWith('zapornaya-i-reguliruyuschaya-armatura/klapany')) return true;
+  return false;
+}
+function facetValueLabel(k, v) {
+  if (k === 'dn' && dnInchesHere()) {
+    const inch = DN_INCH[String(v).trim()];
+    if (inch) return `${v} (${inch})`;
+  }
+  return String(v);
+}
 const facetMeta = (k) => FILTER_DEFS[k] || (k === 'brand' ? { label: 'Бренд', unit: '' } : k === 'series' ? { label: 'Серия', unit: '' } : data.paramDefs[k]) || { label: k, unit: '' };
 const facetVal = (p, k) => {
   if (p.filters && p.filters[k] != null) return p.filters[k];
@@ -72,6 +90,7 @@ main.innerHTML = `
       <div class="subsections" id="subs"></div>
       <div class="toolbar">
         <button class="btn only-mobile" id="openSb" type="button">${icon('filter')} Разделы и фильтры <span id="fbadge"></span></button>
+        <div class="active-chips" id="chips"></div>
         <span class="spacer"></span>
         <label class="sr-only" for="sort">Сортировка</label>
         <select class="input" id="sort"></select>
@@ -80,7 +99,6 @@ main.innerHTML = `
           <button type="button" data-view="list" aria-label="Список" title="Список">${icon('list')}</button>
         </div>
       </div>
-      <div class="active-chips" id="chips"></div>
       <div id="list"></div>
       <nav class="pagination" id="pager" aria-label="Страницы"></nav>
     </section>
@@ -140,7 +158,7 @@ function captureScroll() {
     else if (ae.matches('[data-more],[data-less]')) focus = { sel: ae.hasAttribute('data-more') ? `[data-more="${CSS.escape(ae.dataset.more)}"]` : `[data-less="${CSS.escape(ae.dataset.less)}"]`, alt: ae.hasAttribute('data-more') ? `[data-less="${CSS.escape(ae.dataset.more)}"]` : `[data-more="${CSS.escape(ae.dataset.less)}"]` };
   }
   return {
-    y: window.scrollY, x: window.scrollX,
+    y: (document.body.style.position === 'fixed' ? drawerScrollY : window.scrollY), x: window.scrollX,
     sb: $('#sidebar')?.scrollTop || 0,
     ss: $('.sidebar-scroll')?.scrollTop || 0,
     tw: $('.tree-wrap')?.scrollTop || 0,
@@ -168,6 +186,8 @@ function revealResultsIfAbove(sv) {
   if (!sv || sv.y <= 0) return;
   const list = $('#list');
   if (!list) return;
+  // Пока мобильная панель открыта, body зафиксирован и высота документа схлопнута — не считаем это концом страницы.
+  if (document.body.style.position === 'fixed') return;
   const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 68;
   const lr = list.getBoundingClientRect();
   const maxY = document.documentElement.scrollHeight - window.innerHeight;
@@ -180,9 +200,20 @@ function revealResultsIfAbove(sv) {
     sv.y = window.scrollY;                              // restoreScroll не вернёт старую прокрутку
   }
 }
+function listDocTop() {
+  const list = $('#list');
+  return list ? list.getBoundingClientRect().top + window.scrollY : 0;
+}
 function render(keepScroll = false) {
   const sv = keepScroll ? captureScroll() : null;
+  const beforeTop = sv ? listDocTop() : 0;
   renderInner();
+  // Блок подразделов над тулбаром появляется или исчезает при смене раздела и сдвигает список.
+  // Если страница уже прокручена, сдвигаем прокрутку на ту же величину — товары остаются на месте.
+  if (sv && sv.y > 0) {
+    const delta = Math.round(listDocTop() - beforeTop);
+    if (delta) sv.y = Math.max(0, sv.y + delta);
+  }
   revealResultsIfAbove(sv);
   restoreScroll(sv);
   if (sv) requestAnimationFrame(() => restoreScroll(sv));
@@ -247,7 +278,7 @@ function renderFilters() {
     const title = f.meta.label + (f.meta.unit ? ', ' + f.meta.unit : '');
     return `<details class="facet" data-key="${f.key}" ${closedFacets.has(f.key) ? '' : 'open'}><summary><span>${esc(title)}${sel.size ? `<span class="facet-sel">${sel.size}</span>` : ''}</span></summary>
       <div class="facet-body">
-        ${vals.map((v) => { const n = f.counts.get(v); const id = `f_${f.key}_${esc(v)}`; return `<label class="fopt ${n === 0 ? 'is-zero' : ''}"><input type="checkbox" data-k="${f.key}" value="${esc(v)}" ${sel.has(v) ? 'checked' : ''}/><span>${esc(v)}</span><span class="cnt">${n}</span></label>`; }).join('')}
+        ${vals.map((v) => { const n = f.counts.get(v); const id = `f_${f.key}_${esc(v)}`; return `<label class="fopt ${n === 0 ? 'is-zero' : ''}"><input type="checkbox" data-k="${f.key}" value="${esc(v)}" ${sel.has(v) ? 'checked' : ''}/><span>${esc(facetValueLabel(f.key, v))}</span><span class="cnt">${n}</span></label>`; }).join('')}
         ${hidden ? `<button class="facet-more" type="button" data-more="${f.key}">Показать все (${f.vals.length})</button>` : (exp && f.vals.length > LIM + 2 ? `<button class="facet-more" type="button" data-less="${f.key}">Свернуть</button>` : '')}
       </div></details>`;
   }).join('');
@@ -292,7 +323,7 @@ function hasFilters() { return st.pmin != null || st.pmax != null || Object.valu
 function renderChips() {
   const chips = [];
   if (st.q) chips.push(`<span class="chip chip-active">Поиск: ${esc(st.q)} <button type="button" data-rm-q aria-label="Убрать поиск">×</button></span>`);
-  for (const k of FACET_ORDER) for (const v of st.f[k] || []) chips.push(`<span class="chip chip-active">${esc(facetMeta(k).label)}: ${esc(v)} <button type="button" data-rm-k="${k}" data-rm-v="${esc(v)}" aria-label="Убрать">×</button></span>`);
+  for (const k of FACET_ORDER) for (const v of st.f[k] || []) chips.push(`<span class="chip chip-active">${esc(facetMeta(k).label)}: ${esc(facetValueLabel(k, v))} <button type="button" data-rm-k="${k}" data-rm-v="${esc(v)}" aria-label="Убрать">×</button></span>`);
   if (st.pmin != null || st.pmax != null) chips.push(`<span class="chip chip-active">Цена: ${st.pmin != null ? 'от ' + fmtNum(st.pmin) : ''} ${st.pmax != null ? 'до ' + fmtNum(st.pmax) : ''} <button type="button" data-rm-price aria-label="Убрать">×</button></span>`);
   $('#chips').innerHTML = chips.join('') + (chips.length > 1 || hasFilters() ? '<button class="btn btn-ghost btn-sm" type="button" data-reset>Сбросить всё</button>' : '');
   const n = Object.values(st.f).reduce((a, s) => a + s.size, 0) + (st.pmin != null || st.pmax != null ? 1 : 0);
@@ -375,7 +406,42 @@ const pageHref = (n) => { const u = toParams({ ...st, page: n }); return locatio
 
 /* ---------- события ---------- */
 const sb = $('#sidebar'), overlay = $('#overlay');
-const setDrawer = (open) => { sb.classList.toggle('is-open', open); overlay.hidden = !open; document.body.style.overflow = open ? 'hidden' : ''; };
+let drawerScrollY = 0;
+const setDrawer = (open) => {
+  const was = sb.classList.contains('is-open');
+  if (open && !was) drawerScrollY = window.scrollY;
+  sb.classList.toggle('is-open', open);
+  overlay.hidden = !open;
+  if (open) {
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${drawerScrollY}px`;
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
+    document.body.style.overflow = 'hidden';
+  } else {
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+    document.body.style.width = '';
+    document.body.style.overflow = '';
+    if (was) {
+      window.scrollTo(0, drawerScrollY);
+      const list = $('#list');
+      if (list && drawerScrollY > 0) {
+        const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 68;
+        const lr = list.getBoundingClientRect();
+        const maxY = document.documentElement.scrollHeight - window.innerHeight;
+        if (lr.bottom <= headerH + 8 || (drawerScrollY > maxY + 1 && lr.top < headerH)) {
+          const sec = list.closest('section') || list;
+          const top = Math.max(0, Math.round(sec.getBoundingClientRect().top + window.scrollY - headerH - 12));
+          window.scrollTo(0, Math.min(top, Math.max(0, maxY)));
+        }
+      }
+    }
+  }
+};
 $('#openSb').addEventListener('click', () => setDrawer(true));
 $('#closeSb').addEventListener('click', () => setDrawer(false));
 $('#sbApply').addEventListener('click', () => setDrawer(false));
@@ -394,6 +460,27 @@ main.addEventListener('click', (e) => {
   if (rm) { st.f[rm.dataset.rmK]?.delete(rm.dataset.rmV); st.page = 1; commit(); return; }
   const more = t.closest('[data-more]'); if (more) { const sv = captureScroll(); expandedFacets.add(more.dataset.more); renderFilters(); restoreScroll(sv); return; }
   const less = t.closest('[data-less]'); if (less) { const sv = captureScroll(); expandedFacets.delete(less.dataset.less); renderFilters(); restoreScroll(sv); return; }
+  const secLink = t.closest('#tree a, #subs a, #crumbs a');
+  if (secLink && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+    const href = secLink.getAttribute('href') || '';
+    let u = null;
+    try { u = new URL(href, location.href); } catch (err) { u = null; }
+    const sameCatalog = u && u.origin === location.origin && u.pathname === location.pathname && !u.searchParams.get('q');
+    if (sameCatalog) {
+      e.preventDefault();
+      const next = u.searchParams.get('s') || '';
+      if (next !== (st.s || '')) {
+        st.s = data.nodes.has(next) ? next : '';
+        st.q = '';
+        st.f = {};
+        st.pmin = st.pmax = null;
+        st.page = 1;
+        commit();
+      }
+      if (window.matchMedia('(max-width: 860px)').matches && sb.classList.contains('is-open')) setDrawer(false);
+      return;
+    }
+  }
   const tg = t.closest('.tree .tgl:not(.tgl-none)');
   if (tg) { const li = tg.closest('li'); const id = li.dataset.id; li.classList.toggle('open'); tg.setAttribute('aria-expanded', li.classList.contains('open')); if (li.classList.contains('open')) treeOpen.add(id); else treeOpen.delete(id); return; }
   const pg = t.closest('[data-page]');
