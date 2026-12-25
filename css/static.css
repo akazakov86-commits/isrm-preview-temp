@@ -277,3 +277,15 @@
   }
   .product-layout:not(.lower) .buy-box .buy-note { margin-top: 12px; }
 }
+
+/* ===== Карточка товара: блоки документов на десктопе в 2 раза короче по ширине (правка Алексея, 26.12.2026).
+   Длинные названия переносятся по словам; на мобильном — на всю ширину, как раньше. ===== */
+@media (min-width: 861px) {
+  .product-layout.lower .docs .doc {
+    width: 50%;
+    max-width: 50%;
+    box-sizing: border-box;
+  }
+  .product-layout.lower .docs .doc > div { min-width: 0; }
+  .product-layout.lower .docs .doc b, .product-layout.lower .docs .doc small { overflow-wrap: anywhere; }
+}
