@@ -75,6 +75,27 @@ function fetchCsrf() {
   return csrfPromise;
 }
 let sending = false;
+
+/* ---------- доставка, выбранная в корзине (localStorage catalog_delivery_v1) ---------- */
+function readDelivery() {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem('catalog_delivery_v1') || '{}') || {}; } catch { d = {}; }
+  return { method: d.method === 'delivery' ? 'delivery' : 'pickup', city: (d.city || '').trim(), street: (d.street || '').trim(), house: (d.house || '').trim() };
+}
+function deliveryAddress(d) {
+  const parts = [];
+  if (d.city) parts.push('г. ' + d.city);
+  if (d.street) parts.push(d.street);
+  if (d.house) parts.push('д. ' + d.house);
+  return parts.join(', ');
+}
+function deliveryHtml() {
+  if (SCENARIO === 'single') return '';
+  const d = readDelivery();
+  if (d.method !== 'delivery') return '<div class="order-delivery" id="orderDelivery"><b>Получение:</b> Самовывоз (со склада в Екатеринбурге)</div>';
+  const addr = deliveryAddress(d);
+  return `<div class="order-delivery" id="orderDelivery"><b>Получение:</b> Доставка${addr ? ' — ' + esc(addr) : ''}<div class="dlv-note">Доставка осуществляется до подъезда, выгрузка самостоятельная.</div></div>`;
+}
 function formView() {
   const lines = orderLines();
   if (!lines.length) return emptyView();
@@ -90,6 +111,7 @@ function formView() {
       <form class="form-card" id="orderForm" novalidate>
         <div id="formAlert"></div>
         <div class="hp-field" aria-hidden="true"><label for="f_website">Не заполняйте это поле</label><input type="text" id="f_website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" value=""/></div>
+        ${deliveryHtml()}
         <div class="form-grid">
           <div class="field"><label for="f_name">Имя <span class="req">*</span></label><input class="input" id="f_name" name="name" autocomplete="name" required maxlength="100" value="${esc(draft.name || '')}"/><div class="field-error" data-err="name"></div></div>
           <div class="field"><label for="f_phone">Телефон <span class="req">*</span></label><input class="input" id="f_phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required maxlength="30" value="${esc(draft.phone || '')}"/><div class="field-error" data-err="phone"></div></div>
@@ -278,6 +300,7 @@ function buildPayload(form) {
       sum: l.sum,
     })),
     total,
+    delivery: (() => { if (SCENARIO === 'single') return { method: 'pickup' }; const d = readDelivery(); return d.method === 'delivery' ? { method: 'delivery', city: d.city, street: d.street, house: d.house, address: deliveryAddress(d), note: 'Доставка осуществляется до подъезда, выгрузка самостоятельная.' } : { method: 'pickup' }; })(),
     currency: 'RUB',
     priceListDate: data.meta.priceDate,
     createdAt: new Date().toISOString(),
