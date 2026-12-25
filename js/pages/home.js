@@ -37,7 +37,7 @@ function sectionPhoto(sec) {
 }
 
 $('#main').innerHTML = `
-  <div class="container home-banner-slot">${bannerSliderHtml(banners)}</div>
+  <div class="home-banner-slot">${bannerSliderHtml(banners)}</div>
   <div class="container">
     <h2 class="toc-heading">Оглавление каталога</h2>
     <div class="section-grid">
