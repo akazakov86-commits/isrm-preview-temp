@@ -1,5 +1,5 @@
 import { initLayout } from '../layout.js';
-import { $, esc, fmtPrice, getQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, icon, availBadge, placeholderImg , productImages, productThumb, initLightbox, cardStepper, productImagesFull, initGalleryRail } from '../lib.js';
+import { $, esc, fmtPrice, getQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, icon, availBadge, placeholderImg , productImages, productThumb, initLightbox, cardStepper, productImagesFull, initGalleryRail, fmtProductPrice, isRubPriced } from '../lib.js';
 
 const data = await initLayout();
 const id = getQuery().get('id');
@@ -53,7 +53,7 @@ if (!p) {
         <h1>${esc(p.name)}</h1>
         <div class="meta-line"><span>Артикул: <b>${esc(articleOf(p))}</b></span><span>Бренд: <a href="catalog.html?brand=${encodeURIComponent(p.brand)}">${esc(p.brand)}</a></span>${availBadge(p)}</div>
         <div class="buy-box">
-          <div class="buy-price">${fmtPrice(p.price)} <small>${unitLbl}</small></div>
+          <div class="buy-price">${fmtProductPrice(p)}${(Number(p.price) || 0) ? ` <small>${unitLbl}</small>` : ''}</div>
           <div class="buy-row">
             <div class="qty" id="qty"><button type="button" data-d="-1" aria-label="Уменьшить">−</button><input id="qtyIn" type="number" min="1" max="9999" value="1" inputmode="numeric" aria-label="Количество"/><button type="button" data-d="1" aria-label="Увеличить">+</button></div>
             <span class="muted">${esc(p.unit)}.</span>
@@ -73,16 +73,17 @@ if (!p) {
           ${ph.map(([k]) => `<tr class="ph"><th>${k}</th><td>— <small>уточняйте у менеджера</small></td></tr>`).join('')}
         </tbody></table>
       </section>
+      ${p.description ? `<section class="block"><h2>Описание</h2><p>${esc(p.description)}</p></section>` : ''}
       <section class="block"><h2>Документы</h2>
-        <div class="docs">
+        ${Array.isArray(p.docs) && p.docs.length ? `<div class="docs">${p.docs.map((d) => d.url ? `<a class="doc" href="${esc(d.url)}" target="_blank" rel="noopener">${icon('pdf')}<div><b>${esc(d.name)}</b><small>Открыть документ</small></div></a>` : `<div class="doc">${icon('pdf')}<div><b>${esc(d.name)}</b><small>без ссылки в фиде BAXI</small></div></div>`).join('')}</div>` : `<div class="docs">
           <div class="doc">${icon('pdf')}<div><b>Паспорт изделия (PDF)</b><small>Документ будет добавлен</small></div></div>
           <div class="doc">${icon('pdf')}<div><b>Инструкция по монтажу (PDF)</b><small>Документ будет добавлен</small></div></div>
           <div class="doc">${icon('pdf')}<div><b>Сертификат соответствия (PDF)</b><small>Документ будет добавлен</small></div></div>
-        </div>
+        </div>`}
       </section>
     </div>
     ${similar.length ? `<section class="block"><h2>Другие товары раздела «${esc(node.name)}»</h2><div class="related">
-      ${similar.slice(0, 6).map((x) => { const inC = cart.qty(x.id); return `<article class="pcard" data-id="${esc(x.id)}"><a class="pimg" href="${productUrl(x)}" tabindex="-1" aria-hidden="true">${productThumb(data, x)}</a><div class="pbody"><div class="pbrand">${esc(x.brand)}</div><a class="pname" href="${productUrl(x)}">${esc(x.name)}</a><div class="pbuy${inC ? ' in-cart' : ''}"><div class="pprice">${fmtPrice(x.price)} <small>/ ${esc(x.unit)}</small></div><button class="btn btn-accent btn-sm" type="button" data-add data-id="${esc(x.id)}">${icon('cart')} ${inC ? `В корзине (${inC})` : 'В корзину'}</button>${cardStepper(x.id, inC)}</div></div></article>`; }).join('')}
+      ${similar.slice(0, 6).map((x) => { const inC = cart.qty(x.id); return `<article class="pcard" data-id="${esc(x.id)}"><a class="pimg" href="${productUrl(x)}" tabindex="-1" aria-hidden="true">${productThumb(data, x)}</a><div class="pbody"><div class="pbrand">${esc(x.brand)}</div><a class="pname" href="${productUrl(x)}">${esc(x.name)}</a><div class="pbuy${inC ? ' in-cart' : ''}"><div class="pprice">${fmtProductPrice(x)}${(Number(x.price) || 0) ? ` <small>/ ${esc(x.unit)}</small>` : ''}</div><button class="btn btn-accent btn-sm" type="button" data-add data-id="${esc(x.id)}">${icon('cart')} ${inC ? `В корзине (${inC})` : 'В корзину'}</button>${cardStepper(x.id, inC)}</div></div></article>`; }).join('')}
     </div></section>` : ''}
   </div>`;
 
@@ -95,7 +96,7 @@ if (!p) {
   const getQ = () => Math.max(1, Math.min(9999, parseInt(inp.value, 10) || 1));
   const refresh = () => {
     const q = getQ();
-    $('#total').textContent = q > 1 ? `Итого: ${fmtPrice(Math.round(p.price * q * 100) / 100)}` : '';
+    $('#total').textContent = q > 1 && (Number(p.price) || 0) ? `Итого: ${p.currency && p.currency !== 'RUB' ? fmtProductPrice({ ...p, price: Math.round(p.price * q * 100) / 100 }) : fmtPrice(Math.round(p.price * q * 100) / 100)}` : '';
     const buy = $('#buyNow');
     if (buy) buy.href = `order.html?scenario=single&id=${encodeURIComponent(p.id)}&qty=${q}`;
     const inC = cart.qty(p.id);

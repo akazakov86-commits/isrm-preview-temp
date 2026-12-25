@@ -21,6 +21,17 @@ export function plural(n, one, few, many) {
   return many;
 }
 export const articleOf = (p) => p.article || p.ns || '—';
+// Цена товара с учётом валюты из источника (например, BAXI: цены в EUR) и позиций без цены.
+// Для обычных товаров прайса (рубли, цена > 0) результат совпадает с fmtPrice(p.price).
+const CUR_SIGN = { EUR: '€', USD: '$', RUB: null };
+export function fmtProductPrice(p) {
+  const v = Number(p?.price) || 0;
+  if (!v) return 'Цена по запросу';
+  const cur = p?.currency;
+  if (cur && cur !== 'RUB' && cur in CUR_SIGN) return (Number.isInteger(v) ? nf0.format(v) : nf2.format(v)) + ' ' + CUR_SIGN[cur];
+  return fmtPrice(v);
+}
+export const isRubPriced = (p) => (Number(p?.price) || 0) > 0 && (!p?.currency || p.currency === 'RUB');
 
 const ICONS = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',

@@ -1,4 +1,4 @@
-import { $, $$, esc, icon, fmtPrice, fmtNum, plural, cart, articleOf, breadcrumbs, productUrl, boot, P } from '../lib.js';
+import { $, $$, esc, icon, fmtPrice, fmtNum, plural, cart, articleOf, breadcrumbs, productUrl, boot, P, fmtProductPrice } from '../lib.js';
 
 const data = await boot();
 document.title = 'Корзина — Каталог';
@@ -25,9 +25,9 @@ function render() {
           ${lines.map((l, i) => `<tr data-id="${l.p.id}">
             <td class="c-n">${i + 1}</td>
             <td class="c-name"><a href="${productUrl(l.p)}">${esc(l.p.name)}</a><div class="part muted" style="font-size:12px">${esc(l.p.brand)} · арт. ${esc(articleOf(l.p))}</div></td>
-            <td class="c-num c-price">${fmtPrice(l.p.price)} / ${esc(l.p.unit)}</td>
+            <td class="c-num c-price">${fmtProductPrice(l.p)}${(Number(l.p.price) || 0) ? ` / ${esc(l.p.unit)}` : ''}</td>
             <td class="c-qty"><div class="qty qty-sm"><button type="button" data-d="-1" aria-label="Меньше">−</button><input type="number" min="1" max="9999" value="${l.qty}" aria-label="Количество" inputmode="numeric"/><button type="button" data-d="1" aria-label="Больше">+</button></div></td>
-            <td class="c-num c-sum"><span class="row-sum">${fmtPrice(l.sum)}</span></td>
+            <td class="c-num c-sum"><span class="row-sum">${(Number(l.p.price) || 0) ? (l.p.currency && l.p.currency !== 'RUB' ? fmtProductPrice({ ...l.p, price: l.sum }) : fmtPrice(l.sum)) : '—'}</span></td>
             <td class="c-rm"><button class="remove-btn" type="button" data-rm aria-label="Удалить из корзины" title="Удалить">${icon('trash')}</button></td>
           </tr>`).join('')}
         </tbody></table>
@@ -60,7 +60,7 @@ main.addEventListener('change', (e) => {
 function update(tr, id) {
   const p = data.byId.get(id), q = cart.qty(id);
   $('.qty input', tr).value = q;
-  $('.row-sum', tr).textContent = fmtPrice(Math.round(p.price * q * 100) / 100);
+  $('.row-sum', tr).textContent = !(Number(p.price) || 0) ? '—' : (p.currency && p.currency !== 'RUB' ? fmtProductPrice({ ...p, price: Math.round(p.price * q * 100) / 100 }) : fmtPrice(Math.round(p.price * q * 100) / 100));
   const t = cart.totals(data);
   $('#sSum').textContent = fmtPrice(t.sum); $('#sQty').textContent = fmtNum(t.qty);
 }

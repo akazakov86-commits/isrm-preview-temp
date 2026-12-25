@@ -1,5 +1,5 @@
 import { CONFIG } from '../config.js';
-import { $, $$, esc, icon, fmtPrice, fmtNum, plural, getQuery, setQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, availBadge, placeholderImg, searchProducts, cmpValues, boot, P, cardStepper, productThumb } from '../lib.js';
+import { $, $$, esc, icon, fmtPrice, fmtNum, plural, getQuery, setQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, availBadge, placeholderImg, searchProducts, cmpValues, boot, P, cardStepper, productThumb, fmtProductPrice } from '../lib.js';
 
 const data = await boot();
 const main = $('#main');
@@ -246,7 +246,7 @@ function card(p) {
         <div class="part">Арт. ${esc(articleOf(p))} ${availBadge(p)}</div>
       </div>
       <div class="pbuy${inC ? ' in-cart' : ''}">
-        <div class="pprice">${fmtPrice(p.price)} <small>/ ${esc(p.unit)}</small></div>
+        <div class="pprice">${fmtProductPrice(p)}${(Number(p.price) || 0) ? ` <small>/ ${esc(p.unit)}</small>` : ''}</div>
         <button class="btn btn-accent btn-sm" type="button" data-add>${icon('cart')} ${inC ? `В корзине (${inC})` : 'В корзину'}</button>
         ${cardStepper(p.id, inC)}
       </div></div></article>`;
