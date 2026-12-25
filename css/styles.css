@@ -901,7 +901,9 @@ html { scrollbar-gutter: stable; }
 .dlv-card input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .dlv-card:has(input:focus-visible) { outline: 2px solid var(--color-focus, var(--color-accent)); outline-offset: 2px; }
 .dlv-card.is-active { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); background: color-mix(in srgb, var(--color-accent) 5%, #fff); }
-.dlv-icon { flex: none; width: 40px; height: 40px; color: var(--color-accent); }
+.dlv-icon { flex: none; width: 44px; height: 44px; filter: grayscale(1); opacity: 0.55; transition: filter .2s ease, opacity .2s ease; }
+.dlv-card.is-active .dlv-icon { filter: none; opacity: 1; }
+.dlv-card.is-selected:not(.is-active) { border-style: dashed; border-color: var(--color-accent); background: #fff; box-shadow: none; }
 .dlv-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .dlv-text b { font-size: var(--fs-md); color: var(--color-text); }
 .dlv-text small { font-size: var(--fs-sm); color: var(--color-text-muted); line-height: 1.3; }
@@ -920,8 +922,18 @@ html { scrollbar-gutter: stable; }
 }
 .dlv-check svg { width: 14px; height: 14px; }
 .dlv-card.is-active .dlv-check { display: flex; }
-.dlv-form { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-border); animation: dlvIn .2s ease; }
-.dlv-form[hidden] { display: none; }
+.dlv-panel {
+  margin-top: 16px;
+  height: 132px;
+  box-sizing: border-box;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #fff;
+  overflow-y: auto;
+}
+.dlv-pane[hidden] { display: none; }
+.dlv-pickup-text { margin: 0; max-width: 640px; color: var(--color-text-muted); line-height: 1.5; }
 @keyframes dlvIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .dlv-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.7fr); gap: 12px; }
 .dlv-grid .field { margin: 0; }
@@ -934,4 +946,5 @@ html { scrollbar-gutter: stable; }
   .dlv-cards { grid-template-columns: minmax(0, 1fr); }
   .dlv-grid { grid-template-columns: minmax(0, 1fr); }
   .delivery-block { padding: 16px; }
+  .dlv-panel { height: 312px; padding: 16px; }
 }

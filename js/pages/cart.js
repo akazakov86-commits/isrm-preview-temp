@@ -13,27 +13,43 @@ function readDelivery() {
   return { method: d.method === 'delivery' ? 'delivery' : 'pickup', city: d.city || '', street: d.street || '', house: d.house || '' };
 }
 function saveDelivery(d) { try { localStorage.setItem(DELIVERY_KEY, JSON.stringify(d)); } catch {} }
-const ICON_BOX = '<svg class="dlv-icon" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 8 14v16l16 8 16-8V14z"/><path d="M8 14l16 8 16-8M24 22v16"/><path d="M16 10l16 8"/></svg>';
-const ICON_TRUCK = '<svg class="dlv-icon" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h24v20H4z"/><path d="M28 18h8l6 7v7H28z"/><circle cx="13" cy="35" r="3.5"/><circle cx="35" cy="35" r="3.5"/></svg>';
+const ICON_BOX = '<svg class="dlv-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="8" r="5" fill="#f2b98a"/><path d="M17 15h14a3 3 0 0 1 3 3v9h-4v-5h-12v5h-4v-9a3 3 0 0 1 3-3z" fill="#1f6fd1"/><path d="M18 27h12v15h-5v-8h-2v8h-5z" fill="#2b3a55"/><rect x="13" y="21" width="22" height="15" rx="1.5" fill="#d9a066"/><path d="M13 21h22v4H13z" fill="#c48a4e"/><path d="M22.5 21h3v15h-3z" fill="#f0d2a8" opacity=".8"/><rect x="12" y="24" width="5" height="6" rx="2" fill="#f2b98a"/><rect x="31" y="24" width="5" height="6" rx="2" fill="#f2b98a"/></svg>';
+const ICON_TRUCK = '<svg class="dlv-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="11" width="25" height="21" rx="2" fill="#f28c28"/><path d="M3 13a2 2 0 0 1 2-2h21v6H3z" fill="#f7a94f"/><path d="M28 17h8.5l6.5 8v7H28z" fill="#1f6fd1"/><path d="M30.5 19.5h5l4 5h-9z" fill="#bfe0fb"/><rect x="3" y="31" width="40" height="3" rx="1" fill="#2b3a55"/><circle cx="12" cy="35" r="4.5" fill="#2b3a55"/><circle cx="12" cy="35" r="2" fill="#cfd6e0"/><circle cx="35" cy="35" r="4.5" fill="#2b3a55"/><circle cx="35" cy="35" r="2" fill="#cfd6e0"/></svg>';
 const CHECK = '<span class="dlv-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
 function deliveryHtml() {
   const d = readDelivery();
-  const card = (val, icon, title, sub) => `<label class="dlv-card${d.method === val ? ' is-active' : ''}"><input type="radio" name="deliveryMethod" value="${val}" ${d.method === val ? 'checked' : ''}/>${icon}<span class="dlv-text"><b>${title}</b><small>${sub}</small></span>${CHECK}</label>`;
+  const full = !!(d.city.trim() && d.street.trim() && d.house.trim());
+  const lit = (val) => val === 'pickup' ? d.method === 'pickup' : (d.method === 'delivery' && full);
+  const card = (val, icon, title, sub) => `<label class="dlv-card${d.method === val ? ' is-selected' : ''}${lit(val) ? ' is-active' : ''}" data-method="${val}"><input type="radio" name="deliveryMethod" value="${val}" ${d.method === val ? 'checked' : ''}/>${icon}<span class="dlv-text"><b>${title}</b><small>${sub}</small></span>${CHECK}</label>`;
   return `<section class="delivery-block" id="deliveryBlock" aria-labelledby="deliveryTitle">
     <h2 id="deliveryTitle">Доставка</h2>
     <div class="dlv-cards" role="radiogroup" aria-label="Способ получения">
       ${card('pickup', ICON_BOX, 'Самовывоз', 'Со склада в Екатеринбурге')}
       ${card('delivery', ICON_TRUCK, 'Доставка', 'До адреса или транспортной компании')}
     </div>
-    <div class="dlv-form" id="deliveryForm" ${d.method === 'delivery' ? '' : 'hidden'}>
-      <div class="dlv-grid">
-        <div class="field"><label for="deliveryCity">Город</label><input class="input" id="deliveryCity" name="deliveryCity" autocomplete="address-level2" placeholder="Например, Екатеринбург" maxlength="100" value="${esc(d.city)}"/></div>
-        <div class="field"><label for="deliveryStreet">Адрес (улица)</label><input class="input" id="deliveryStreet" name="deliveryStreet" autocomplete="address-line1" placeholder="Улица, проспект" maxlength="150" value="${esc(d.street)}"/></div>
-        <div class="field"><label for="deliveryHouse">Номер дома</label><input class="input" id="deliveryHouse" name="deliveryHouse" placeholder="Дом, корпус" maxlength="30" value="${esc(d.house)}"/></div>
+    <div class="dlv-panel" id="deliveryPanel">
+      <div class="dlv-pane dlv-pane-pickup" id="deliveryPanePickup" ${d.method === 'pickup' ? '' : 'hidden'}>
+        <p class="dlv-pickup-text">Самовывоз со склада в Екатеринбурге. После оформления заявки менеджер подтвердит наличие и согласует удобное время получения.</p>
       </div>
-      <p class="dlv-note">Доставка осуществляется до подъезда, выгрузка самостоятельная.</p>
+      <div class="dlv-pane dlv-pane-delivery" id="deliveryForm" ${d.method === 'delivery' ? '' : 'hidden'}>
+        <div class="dlv-grid">
+          <div class="field"><label for="deliveryCity">Город</label><input class="input" id="deliveryCity" name="deliveryCity" autocomplete="address-level2" placeholder="Например, Екатеринбург" maxlength="100" value="${esc(d.city)}"/></div>
+          <div class="field"><label for="deliveryStreet">Адрес (улица)</label><input class="input" id="deliveryStreet" name="deliveryStreet" autocomplete="address-line1" placeholder="Улица, проспект" maxlength="150" value="${esc(d.street)}"/></div>
+          <div class="field"><label for="deliveryHouse">Номер дома</label><input class="input" id="deliveryHouse" name="deliveryHouse" placeholder="Дом, корпус" maxlength="30" value="${esc(d.house)}"/></div>
+        </div>
+        <p class="dlv-note">Доставка осуществляется до подъезда, выгрузка самостоятельная.</p>
+      </div>
     </div>
   </section>`;
+}
+function updateDeliveryCards() {
+  const d = readDelivery();
+  const full = !!(d.city.trim() && d.street.trim() && d.house.trim());
+  main.querySelectorAll('.dlv-card').forEach((c) => {
+    const val = c.dataset.method;
+    c.classList.toggle('is-selected', d.method === val);
+    c.classList.toggle('is-active', val === 'pickup' ? d.method === 'pickup' : (d.method === 'delivery' && full));
+  });
 }
 function updateDeliverySummary() {
   const el = $('#sDelivery');
@@ -108,9 +124,11 @@ main.addEventListener('change', (e) => {
     const d = readDelivery();
     d.method = e.target.value === 'delivery' ? 'delivery' : 'pickup';
     saveDelivery(d);
-    main.querySelectorAll('.dlv-card').forEach((c) => c.classList.toggle('is-active', c.querySelector('input').checked));
+    updateDeliveryCards();
     const f = $('#deliveryForm');
     if (f) f.hidden = d.method !== 'delivery';
+    const pk = $('#deliveryPanePickup');
+    if (pk) pk.hidden = d.method === 'delivery';
     updateDeliverySummary();
   }
 });
@@ -121,6 +139,7 @@ main.addEventListener('input', (e) => {
   const d = readDelivery();
   d[k] = e.target.value;
   saveDelivery(d);
+  updateDeliveryCards();
 });
 window.addEventListener('storage', render);
 render();
