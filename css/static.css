@@ -516,3 +516,4 @@ html[data-theme="dark"] .gallery-wrap.has-img .gallery-thumb { background: #e9ee
 html[data-theme="dark"] .gallery-wrap.has-img .gallery-thumb img { filter: brightness(0.92); }
 html[data-theme="dark"] .gallery-arrow { background: var(--color-surface); color: var(--color-text); }
 html[data-theme="dark"] .gallery-arrow:disabled, html[data-theme="dark"] .gallery-arrow.is-muted { color: #4a5d78; }
+html[data-theme="dark"] .gallery-wrap.has-img, html[data-theme="dark"] .gallery-wrap { background: #e9eef5; }
