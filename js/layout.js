@@ -36,6 +36,7 @@ export async function initLayout({ active = '' } = {}) {
       <div class="footer-legal">
         <div class="footer-owner"><div class="footer-owner-title">Владелец сайта</div><ul><li><span class="legal-placeholder">[наименование]</span></li><li><span class="legal-placeholder">[адрес]</span></li><li><span class="legal-placeholder">[e-mail]</span></li><li><a href="${esc(CONFIG.phoneHref || 'tel:+79090117410')}">${esc(CONFIG.phone || '+7 909 011 74 10')}</a></li></ul></div>
         <nav class="footer-legal-nav" aria-label="Правовая информация"><a href="${CONFIG.legalPages.privacy}">Политика обработки персональных данных</a><a href="${CONFIG.legalPages.soglasie}">Согласие на обработку персональных данных</a><a href="#cookie-settings" data-cookie-settings>Настройки cookie</a></nav>
+        <div class="theme-switch" role="group" aria-label="Тема оформления"><span class="theme-switch-label">Тема:</span><button type="button" class="theme-opt" data-theme-set="light" aria-pressed="true"><span aria-hidden="true">☀️</span> Светлая</button><button type="button" class="theme-opt" data-theme-set="dark" aria-pressed="false"><span aria-hidden="true">🌙</span> Тёмная</button></div>
       </div>
       <p class="footer-note" id="footerNote"></p>
     </div>

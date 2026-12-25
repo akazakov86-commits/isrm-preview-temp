@@ -506,3 +506,13 @@
 .product-tablist { justify-content: center; }
 /* «за штуку» — под ценой, как было раньше: строка цены уже, счётчик помещается рядом и на мобильном */
 .buy-box .buy-top > .buy-price small { display: block; margin-top: 2px; }
+
+/* ===== Тёмная тема карточки товара (только html[data-theme="dark"]) ===== */
+html[data-theme="dark"] .gallery-wrap.has-img .gallery-frame,
+html[data-theme="dark"] .gallery-wrap .gallery-frame,
+html[data-theme="dark"] .product-layout > .gallery { background: #e9eef5; }
+html[data-theme="dark"] .gallery-frame img, html[data-theme="dark"] .product-layout > .gallery img { filter: brightness(0.92); }
+html[data-theme="dark"] .gallery-wrap.has-img .gallery-thumb { background: #e9eef5; }
+html[data-theme="dark"] .gallery-wrap.has-img .gallery-thumb img { filter: brightness(0.92); }
+html[data-theme="dark"] .gallery-arrow { background: var(--color-surface); color: var(--color-text); }
+html[data-theme="dark"] .gallery-arrow:disabled, html[data-theme="dark"] .gallery-arrow.is-muted { color: #4a5d78; }

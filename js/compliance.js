@@ -115,4 +115,40 @@ import { CONFIG } from './config.js';
     window.addEventListener('resize', setBannerSpace);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  // Переключатель темы «Светлая / Тёмная» в подвале (Алексей, 26.12.2026). Выбор хранится в localStorage gazlite_theme.
+  var THEME_KEY = 'gazlite_theme';
+  function currentTheme() { return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; }
+  function syncThemeButtons() {
+    var t = currentTheme();
+    document.querySelectorAll('[data-theme-set]').forEach(function (b) {
+      var on = b.getAttribute('data-theme-set') === t;
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('is-active', on);
+    });
+  }
+  function setTheme(t) {
+    if (t === 'dark') document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem(THEME_KEY, t === 'dark' ? 'dark' : 'light'); } catch (e) {}
+    syncThemeButtons();
+  }
+  function initTheme() {
+    syncThemeButtons();
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-theme-set]');
+      if (!b) return;
+      e.preventDefault();
+      setTheme(b.getAttribute('data-theme-set'));
+    });
+    window.addEventListener('storage', function (e) {
+      if (e.key !== THEME_KEY) return;
+      if (e.newValue === 'dark') document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
+      syncThemeButtons();
+    });
+    // подвал создаётся скриптом layout.js позже — обновляем состояние кнопок после отрисовки
+    new MutationObserver(function () { if (document.querySelector('.theme-switch .theme-opt:not([data-synced])')) { document.querySelectorAll('.theme-switch .theme-opt').forEach(function (b) { b.setAttribute('data-synced', '1'); }); syncThemeButtons(); } }).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('load', syncThemeButtons);
+    setTimeout(syncThemeButtons, 300);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTheme); else initTheme();
 })();
