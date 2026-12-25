@@ -27,18 +27,13 @@ function deliveryHtml() {
       ${card('pickup', ICON_BOX, 'Самовывоз', 'Со склада в Екатеринбурге')}
       ${card('delivery', ICON_TRUCK, 'Доставка', 'До адреса или транспортной компании')}
     </div>
-    <div class="dlv-panel" id="deliveryPanel">
-      <div class="dlv-pane dlv-pane-pickup" id="deliveryPanePickup" ${d.method === 'pickup' ? '' : 'hidden'}>
-        <p class="dlv-pickup-text">Самовывоз со склада в Екатеринбурге. После оформления заявки менеджер подтвердит наличие и согласует удобное время получения.</p>
+    <div class="dlv-form" id="deliveryForm" ${d.method === 'delivery' ? '' : 'hidden'}>
+      <div class="dlv-grid">
+        <div class="field"><label for="deliveryCity">Город</label><input class="input" id="deliveryCity" name="deliveryCity" autocomplete="address-level2" placeholder="Например, Екатеринбург" maxlength="100" value="${esc(d.city)}"/></div>
+        <div class="field"><label for="deliveryStreet">Адрес (улица)</label><input class="input" id="deliveryStreet" name="deliveryStreet" autocomplete="address-line1" placeholder="Улица, проспект" maxlength="150" value="${esc(d.street)}"/></div>
+        <div class="field"><label for="deliveryHouse">Номер дома</label><input class="input" id="deliveryHouse" name="deliveryHouse" placeholder="Дом, корпус" maxlength="30" value="${esc(d.house)}"/></div>
       </div>
-      <div class="dlv-pane dlv-pane-delivery" id="deliveryForm" ${d.method === 'delivery' ? '' : 'hidden'}>
-        <div class="dlv-grid">
-          <div class="field"><label for="deliveryCity">Город</label><input class="input" id="deliveryCity" name="deliveryCity" autocomplete="address-level2" placeholder="Например, Екатеринбург" maxlength="100" value="${esc(d.city)}"/></div>
-          <div class="field"><label for="deliveryStreet">Адрес (улица)</label><input class="input" id="deliveryStreet" name="deliveryStreet" autocomplete="address-line1" placeholder="Улица, проспект" maxlength="150" value="${esc(d.street)}"/></div>
-          <div class="field"><label for="deliveryHouse">Номер дома</label><input class="input" id="deliveryHouse" name="deliveryHouse" placeholder="Дом, корпус" maxlength="30" value="${esc(d.house)}"/></div>
-        </div>
-        <p class="dlv-note">Доставка осуществляется до подъезда, выгрузка самостоятельная.</p>
-      </div>
+      <p class="dlv-note">Доставка осуществляется до подъезда, выгрузка самостоятельная.</p>
     </div>
   </section>`;
 }
@@ -83,9 +78,9 @@ function render() {
             <td class="c-rm"><button class="remove-btn" type="button" data-rm aria-label="Удалить из корзины" title="Удалить">${icon('trash')}</button></td>
           </tr>`).join('')}
         </tbody></table>
-        ${deliveryHtml()}
         <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px"><a class="btn" href="${P.catalog}">← Продолжить выбор</a><button class="btn btn-ghost" type="button" id="clearCart">Очистить корзину</button></div>
       </div>
+      <div class="cart-side">
       <aside class="summary" aria-label="Итого">
         <h2>Ваш заказ</h2>
         <div class="row"><span>Позиций</span><span id="sLines">${t.lines}</span></div>
@@ -95,6 +90,8 @@ function render() {
         <a class="btn btn-accent btn-lg" href="${P.order}" id="orderBtn">Заказать</a>
         <p class="note">Онлайн-оплаты нет. После отправки заявки менеджер свяжется с вами и подтвердит наличие и итоговую стоимость.</p>
       </aside>
+        ${deliveryHtml()}
+      </div>
     </div></div>`;
 }
 
@@ -127,8 +124,6 @@ main.addEventListener('change', (e) => {
     updateDeliveryCards();
     const f = $('#deliveryForm');
     if (f) f.hidden = d.method !== 'delivery';
-    const pk = $('#deliveryPanePickup');
-    if (pk) pk.hidden = d.method === 'delivery';
     updateDeliverySummary();
   }
 });
