@@ -1,6 +1,6 @@
 // Прогрессивное улучшение статических страниц (site-static/): корзина, поиск с подсказками,
 // меню каталога и подключение приложения фильтров. Без JS страницы остаются читаемыми и ссылки работают.
-import { $, $$, esc, fmtPrice, fmtNum, plural, cart, toast, loadData, searchProducts, productUrl, searchUrl, articleOf, icon, P, initLightbox, syncCardSteppers } from './lib.js';
+import { $, $$, esc, fmtPrice, fmtNum, plural, cart, toast, loadData, searchProducts, productUrl, searchUrl, articleOf, icon, P, initLightbox, syncCardSteppers, initGalleryRail } from './lib.js';
 
 const pageEl = document.getElementById('page-data');
 const PAGE = pageEl ? JSON.parse(pageEl.textContent) : {};
@@ -143,46 +143,5 @@ else if (PAGE.type === 'order') mountApp('./pages/order.js');
 /* ---- lightbox главного фото ---- */
 $$('[data-gallery]').forEach(initLightbox);
 
-/* ---- галерея товара: стрелки, клавиатура, свайп; без JS работают radio+label ---- */
-$$('[data-gallery]').forEach((gal) => {
-  const radios = $$('.gallery-radio', gal);
-  if (radios.length < 2) return;
-  const thumbs = $$('.gallery-thumb', gal);
-  const current = () => radios.findIndex((r) => r.checked);
-  const sync = () => {
-    const i = current();
-    thumbs.forEach((t, k) => t.classList.toggle('is-active', k === i));
-  };
-  const goto = (i) => {
-    const n = radios.length;
-    i = ((i % n) + n) % n;
-    radios[i].checked = true;
-    sync();
-  };
-  radios.forEach((r) => r.addEventListener('change', sync));
-  const prev = gal.querySelector('[data-gallery-prev]');
-  const next = gal.querySelector('[data-gallery-next]');
-  if (prev) prev.addEventListener('click', () => goto(current() - 1));
-  if (next) next.addEventListener('click', () => goto(current() + 1));
-  const frame = gal.querySelector('.gallery-frame');
-  if (frame) {
-    frame.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); goto(current() - 1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); goto(current() + 1); }
-      else if (e.key === 'Home') { e.preventDefault(); goto(0); }
-      else if (e.key === 'End') { e.preventDefault(); goto(radios.length - 1); }
-    });
-    let x0 = null, y0 = null;
-    frame.addEventListener('touchstart', (e) => {
-      const t = e.changedTouches[0]; x0 = t.clientX; y0 = t.clientY;
-    }, { passive: true });
-    frame.addEventListener('touchend', (e) => {
-      if (x0 == null) return;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - x0, dy = t.clientY - y0;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) goto(current() + (dx < 0 ? 1 : -1));
-      x0 = y0 = null;
-    });
-  }
-  sync();
-});
+/* ---- галерея товара: вертикальные миниатюры и стрелки вверх/вниз; без JS работают radio+label ---- */
+$$('[data-gallery]').forEach(initGalleryRail);

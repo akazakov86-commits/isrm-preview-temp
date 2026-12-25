@@ -1,5 +1,5 @@
 import { initLayout } from '../layout.js';
-import { $, esc, fmtPrice, getQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, icon, availBadge, placeholderImg , productImages, productThumb, initLightbox, cardStepper, productImagesFull } from '../lib.js';
+import { $, esc, fmtPrice, getQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, icon, availBadge, placeholderImg , productImages, productThumb, initLightbox, cardStepper, productImagesFull, initGalleryRail } from '../lib.js';
 
 const data = await initLayout();
 const id = getQuery().get('id');
@@ -39,9 +39,10 @@ if (!p) {
     if (!pImgs.length) return '<div class="gallery" aria-label="Фото товара (заглушка)">' + icon('pipe') + '<span>Фото будет добавлено</span></div>';
     const gid = 'g-' + esc(p.id);
     const slides = pImgs.map((src, i) => '<input class="gallery-radio sr-only" type="radio" name="' + gid + '" id="' + gid + '-' + i + '"' + (i === 0 ? ' checked' : '') + '><div class="gallery-slide" data-slide="' + i + '"><img src="' + esc(src) + '" data-full="' + esc(pFull[i] || src) + '" alt="' + esc(p.name) + (pImgs.length > 1 ? ' — фото ' + (i + 1) : '') + '" decoding="async" /></div>').join('');
-    const nav = pImgs.length > 1 ? '<button type="button" class="gallery-nav prev" data-gallery-prev aria-label="Предыдущее фото">' + icon('chev-l') + '</button><button type="button" class="gallery-nav next" data-gallery-next aria-label="Следующее фото">' + icon('chev-r') + '</button>' : '';
-    const thumbs = pImgs.length > 1 ? '<div class="gallery-thumbs" role="list">' + pImgs.map((src, i) => '<div role="listitem"><label class="gallery-thumb' + (i === 0 ? ' is-active' : '') + '" for="' + gid + '-' + i + '" data-thumb="' + i + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" /></label></div>').join('') + '</div>' : '';
-    return '<div class="gallery-wrap has-img" data-gallery data-count="' + pImgs.length + '"><div class="gallery-frame" tabindex="0" role="region" aria-roledescription="галерея" aria-label="Фотографии товара">' + slides + nav + '</div>' + thumbs + '</div>';
+    const multi = pImgs.length > 1;
+    const rail = multi ? '<div class="gallery-rail"><button type="button" class="gallery-arrow gallery-arrow-up is-muted" data-gallery-up aria-label="Предыдущее фото" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '';
+    const thumbs = multi ? '<div class="gallery-thumbs" role="list">' + pImgs.map((src, i) => '<div role="listitem"><label class="gallery-thumb' + (i === 0 ? ' is-active' : '') + '" for="' + gid + '-' + i + '" data-thumb="' + i + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" /></label></div>').join('') + '</div><button type="button" class="gallery-arrow gallery-arrow-down" data-gallery-down aria-label="Следующее фото"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' : '';
+    return '<div class="gallery-wrap has-img' + (multi ? ' is-multi' : ' is-single') + '" data-gallery data-count="' + pImgs.length + '">' + rail + thumbs + '<div class="gallery-frame" tabindex="0" role="region" aria-roledescription="галерея" aria-label="Фотографии товара">' + slides + '</div></div>';
   })();
 
   main.innerHTML = `<div class="container">
@@ -87,22 +88,7 @@ if (!p) {
 
   const gal = document.querySelector('[data-gallery]');
   if (gal) {
-    const radios = [...gal.querySelectorAll('.gallery-radio')];
-    const thumbs = [...gal.querySelectorAll('.gallery-thumb')];
-    const syncGal = () => {
-      const idx = Math.max(0, radios.findIndex((r) => r.checked));
-      thumbs.forEach((t, i) => t.classList.toggle('is-active', i === idx));
-    };
-    const step = (d) => {
-      if (radios.length < 2) return;
-      const idx = Math.max(0, radios.findIndex((r) => r.checked));
-      const next = (idx + d + radios.length) % radios.length;
-      radios[next].checked = true;
-      syncGal();
-    };
-    radios.forEach((r) => r.addEventListener('change', syncGal));
-    gal.querySelector('[data-gallery-prev]')?.addEventListener('click', () => step(-1));
-    gal.querySelector('[data-gallery-next]')?.addEventListener('click', () => step(1));
+    initGalleryRail(gal);
     initLightbox(gal);
   }
   const inp = $('#qtyIn');

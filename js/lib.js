@@ -311,3 +311,67 @@ export function initLightbox(gal) {
   frame.addEventListener('click', (e) => { if (!e.target.closest('.gallery-nav') && e.target.closest('.gallery-slide img')) open(); });
   frame.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); open(); } });
 }
+
+/* ---------- вертикальная галерея товара: миниатюры слева, стрелки вверх/вниз (на мобильном — лента снизу) ---------- */
+export function initGalleryRail(gal) {
+  const radios = [...gal.querySelectorAll('.gallery-radio')];
+  if (radios.length < 2) return;
+  const thumbs = [...gal.querySelectorAll('.gallery-thumb')];
+  const list = gal.querySelector('.gallery-thumbs');
+  const up = gal.querySelector('[data-gallery-up]');
+  const down = gal.querySelector('[data-gallery-down]');
+  const frame = gal.querySelector('.gallery-frame');
+  const current = () => Math.max(0, radios.findIndex((r) => r.checked));
+  const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const revealActive = () => {
+    const t = thumbs[current()]?.parentElement || thumbs[current()];
+    if (!list || !t) return;
+    const lr = list.getBoundingClientRect(), tr = t.getBoundingClientRect();
+    const behavior = reduceMotion() ? 'auto' : 'smooth';
+    const vertical = list.scrollHeight > list.clientHeight + 1 && getComputedStyle(list).flexDirection === 'column';
+    if (vertical) {
+      if (tr.top < lr.top) list.scrollBy({ top: tr.top - lr.top - 4, behavior });
+      else if (tr.bottom > lr.bottom) list.scrollBy({ top: tr.bottom - lr.bottom + 4, behavior });
+    } else {
+      if (tr.left < lr.left) list.scrollBy({ left: tr.left - lr.left - 4, behavior });
+      else if (tr.right > lr.right) list.scrollBy({ left: tr.right - lr.right + 4, behavior });
+    }
+  };
+  const sync = () => {
+    const i = current();
+    thumbs.forEach((t, k) => {
+      t.classList.toggle('is-active', k === i);
+      if (k === i) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+    });
+    if (up) { up.disabled = i <= 0; up.classList.toggle('is-muted', i <= 0); }
+    if (down) { down.disabled = i >= radios.length - 1; down.classList.toggle('is-muted', i >= radios.length - 1); }
+    revealActive();
+  };
+  const goto = (i) => {
+    if (i < 0 || i >= radios.length || i === current()) return;
+    radios[i].checked = true;
+    sync();
+  };
+  radios.forEach((r) => r.addEventListener('change', sync));
+  up?.addEventListener('click', () => goto(current() - 1));
+  down?.addEventListener('click', () => goto(current() + 1));
+  if (frame) {
+    frame.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); goto(current() - 1); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); goto(current() + 1); }
+      else if (e.key === 'Home') { e.preventDefault(); goto(0); }
+      else if (e.key === 'End') { e.preventDefault(); goto(radios.length - 1); }
+    });
+    let x0 = null, y0 = null;
+    frame.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
+    frame.addEventListener('touchend', (e) => {
+      if (x0 == null) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) goto(current() + (dx < 0 ? 1 : -1));
+      x0 = y0 = null;
+    });
+  }
+  window.addEventListener('resize', revealActive);
+  sync();
+}
