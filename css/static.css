@@ -350,3 +350,36 @@
 @media (min-width: 861px) {
   .product-layout:not(.lower) > .pinfo-card > .buy-box { padding: 10px 20px; row-gap: 7px; }
 }
+
+/* ===== Карточка товара: артикул под названием копируется по клику (просьба Алексея, 26.12.2026) ===== */
+.sku-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sku-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.sku-copy b { color: var(--color-text); border-bottom: 1px dashed var(--color-border-strong); }
+.sku-copy:hover b, .sku-copy:focus-visible b { color: var(--color-accent); border-bottom-color: var(--color-accent); }
+.sku-copy:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.sku-copy .sku-copy-icon { width: 14px; height: 14px; color: var(--color-text-faint); flex: none; }
+.sku-copy:hover .sku-copy-icon { color: var(--color-accent); }
+.sku-copied {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.sku-copied[hidden] { display: none; }
+.sku-copied.is-error { background: var(--color-danger-soft); color: var(--color-danger); }

@@ -386,3 +386,49 @@ export function initGalleryRail(gal) {
   window.addEventListener('resize', revealActive);
   sync();
 }
+
+/* ---------- копирование артикула по клику (карточка товара) ---------- */
+const COPY_ICON = '<svg class="icon sku-copy-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+export function skuCopyHtml(sku) {
+  const s = String(sku ?? '').trim();
+  if (!s || s === '—') return '<b>' + esc(s) + '</b>';
+  return '<button type="button" class="sku-copy" data-copy-sku="' + esc(s) + '" title="Нажмите, чтобы скопировать артикул" aria-label="Скопировать артикул ' + esc(s) + '"><b>' + esc(s) + '</b>' + COPY_ICON + '</button><span class="sku-copied" role="status" aria-live="polite" hidden>Скопировано</span>';
+}
+async function copyTextSafe(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+  } catch (e) { /* fallback ниже */ }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0;';
+  document.body.appendChild(ta);
+  const sel = document.getSelection();
+  const prev = sel && sel.rangeCount ? sel.getRangeAt(0) : null;
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  if (prev && sel) { sel.removeAllRanges(); sel.addRange(prev); }
+  return ok;
+}
+export function initSkuCopy(root = document) {
+  if (root.__skuCopyBound) return;
+  root.__skuCopyBound = true;
+  root.addEventListener('click', async (e) => {
+    const btn = e.target.closest?.('[data-copy-sku]');
+    if (!btn) return;
+    e.preventDefault();
+    const sku = (btn.dataset.copySku || '').trim();
+    if (!sku) return;
+    const ok = await copyTextSafe(sku);
+    const badge = btn.parentElement?.querySelector('.sku-copied');
+    if (!badge) return;
+    badge.textContent = ok ? 'Скопировано' : 'Не удалось скопировать';
+    badge.classList.toggle('is-error', !ok);
+    badge.hidden = false;
+    clearTimeout(badge.__t);
+    badge.__t = setTimeout(() => { badge.hidden = true; }, 1800);
+  });
+}

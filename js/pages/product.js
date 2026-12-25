@@ -1,5 +1,5 @@
 import { initLayout } from '../layout.js';
-import { $, esc, fmtPrice, getQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, icon, availBadge, placeholderImg , productImages, productThumb, initLightbox, cardStepper, productImagesFull, initGalleryRail, fmtProductPrice, isRubPriced } from '../lib.js';
+import { $, esc, fmtPrice, getQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, icon, availBadge, placeholderImg , productImages, productThumb, initLightbox, cardStepper, productImagesFull, initGalleryRail, fmtProductPrice, isRubPriced, skuCopyHtml, initSkuCopy } from '../lib.js';
 
 const data = await initLayout();
 const id = getQuery().get('id');
@@ -51,7 +51,7 @@ if (!p) {
       ${galleryHtml}
       <div class="pinfo-card">
         <h1>${esc(p.name)}</h1>
-        <div class="meta-line"><span>Артикул: <b>${esc(articleOf(p))}</b></span><span>Бренд: <a href="catalog.html?brand=${encodeURIComponent(p.brand)}">${esc(p.brand)}</a></span>${availBadge(p)}</div>
+        <div class="meta-line"><span class="sku-wrap">Артикул: ${skuCopyHtml(articleOf(p))}</span><span>Бренд: <a href="catalog.html?brand=${encodeURIComponent(p.brand)}">${esc(p.brand)}</a></span>${availBadge(p)}</div>
         <div class="buy-box">
           <div class="buy-price">${fmtProductPrice(p)}${(Number(p.price) || 0) ? ` <small>${unitLbl}</small>` : ''}</div>
           <div class="buy-row">
@@ -87,6 +87,7 @@ if (!p) {
     </div></section>` : ''}
   </div>`;
 
+  initSkuCopy(main);
   const gal = document.querySelector('[data-gallery]');
   if (gal) {
     initGalleryRail(gal);
