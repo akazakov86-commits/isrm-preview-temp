@@ -383,3 +383,23 @@
 }
 .sku-copied[hidden] { display: none; }
 .sku-copied.is-error { background: var(--color-danger-soft); color: var(--color-danger); }
+
+/* ===== Карточка товара: нижняя часть в 3 колонки — Характеристики | Описание | Документы (правки Алексея, 26.12.2026).
+   Единый шаблон для всех товаров, включая BAXI. Мобильный — одна колонка в том же порядке. ===== */
+.product-desc p { margin: 0 0 10px; line-height: 1.55; }
+.product-desc p:last-child, .description p:last-child { margin-bottom: 0; }
+.desc-empty { color: var(--color-text-muted); }
+.description { overflow-wrap: anywhere; }
+@media (min-width: 861px) {
+  .product-layout.lower, .product-layout.lower.solo {
+    grid-template-columns: 450px minmax(0, 1fr) 216px;
+    gap: 24px;
+    align-items: start;
+    max-width: none;
+  }
+  .product-layout.lower > section.block { min-width: 0; }
+  .product-layout.lower .spec-table td { overflow-wrap: anywhere; }
+  .product-layout.lower .docs .doc { width: 100%; max-width: 100%; padding: 10px 12px; gap: 10px; }
+  .product-layout.lower .docs .doc .icon { width: 24px; height: 24px; flex: none; }
+  .product-layout.lower .docs .doc b { overflow-wrap: anywhere; }
+}

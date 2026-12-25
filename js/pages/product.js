@@ -73,7 +73,7 @@ if (!p) {
           ${ph.map(([k]) => `<tr class="ph"><th>${k}</th><td>— <small>уточняйте у менеджера</small></td></tr>`).join('')}
         </tbody></table>
       </section>
-      ${p.description ? `<section class="block"><h2>Описание</h2><p>${esc(p.description)}</p></section>` : ''}
+      <section class="block description product-desc"><h2>Описание</h2>${p.description ? `<p>${esc(p.description)}</p>` : '<p class="desc-empty">Описание товара будет добавлено.</p>'}</section>
       <section class="block"><h2>Документы</h2>
         ${Array.isArray(p.docs) && p.docs.length ? `<div class="docs">${p.docs.map((d) => d.url ? `<a class="doc" href="${esc(d.url)}" target="_blank" rel="noopener">${icon('pdf')}<div><b>${esc(d.name)}</b><small>Открыть документ</small></div></a>` : `<div class="doc">${icon('pdf')}<div><b>${esc(d.name)}</b><small>без ссылки в фиде BAXI</small></div></div>`).join('')}</div>` : `<div class="docs">
           <div class="doc">${icon('pdf')}<div><b>Паспорт изделия (PDF)</b><small>Документ будет добавлен</small></div></div>
