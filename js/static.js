@@ -76,6 +76,11 @@ if (input) {
 document.addEventListener('click', (e) => {
   if (!e.target.closest('[data-static]')) return;   // внутри смонтированного приложения клики обрабатывает оно
   const qb = e.target.closest('.qty button');
+  if (qb && qb.closest('.buy-box') && $('#qtyIn')) {
+    const pid = $('#qtyIn').dataset.id;
+    setProductQty(pid, cart.qty(pid) + Number(qb.dataset.d));
+    return;
+  }
   if (qb) {
     const inp = $('input', qb.parentElement);
     inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) + Number(qb.dataset.d)); inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -83,6 +88,14 @@ document.addEventListener('click', (e) => {
   }
   const add = e.target.closest('[data-add]');
   if (!add) return;
+  if (add.id === 'addBtn' && add.closest('.buy-box')) {
+    e.preventDefault();
+    e.stopPropagation();
+    cart.add(add.dataset.id, 1, Number(add.dataset.price));
+    toast(`Добавлено в корзину: 1 ${esc(add.dataset.unit || 'шт')}. <a href="${P.cart}">Перейти</a>`);
+    syncProductQty();
+    return;
+  }
   e.preventDefault();
   e.stopPropagation();
   const scope = add.closest('[data-qty-scope]') || add.parentElement;
@@ -104,7 +117,33 @@ document.addEventListener('click', (e) => {
     }
   }, 1500);
 });
-const priceTotal = $('#qtyIn');
+/* ---- карточка товара: счётчик = количество в корзине, меняется сразу, без кнопки «В корзину» ---- */
+function setProductQty(id, n) {
+  n = Math.max(0, Math.min(9999, Math.round(Number(n)) || 0));
+  if (n <= 0) cart.remove(id); else cart.set(id, n);
+  syncProductQty();
+}
+function syncProductQty() {
+  const inp = $('#qtyIn');
+  if (!inp || !inp.closest('.buy-box') || !inp.dataset.id) return;
+  const n = cart.qty(inp.dataset.id);
+  if (document.activeElement !== inp || inp.value !== '') inp.value = String(n);
+  const out = $('#total');
+  const unit = Number(inp.dataset.price);
+  if (out) out.textContent = n > 1 && unit ? `Итого: ${fmtPrice(Math.round(unit * n * 100) / 100)}` : '';
+}
+{
+  const inp = $('#qtyIn');
+  if (inp && inp.closest('.buy-box') && inp.dataset.id) {
+    const parse = () => Math.max(0, Math.min(9999, parseInt(inp.value, 10) || 0));
+    inp.addEventListener('input', () => { if (inp.value.trim() !== '') setProductQty(inp.dataset.id, parse()); });
+    inp.addEventListener('change', () => { setProductQty(inp.dataset.id, parse()); inp.value = String(cart.qty(inp.dataset.id)); });
+    inp.addEventListener('blur', () => { inp.value = String(cart.qty(inp.dataset.id)); });
+    window.addEventListener('cart:change', syncProductQty);
+    syncProductQty();
+  }
+}
+const priceTotal = null;
 if (priceTotal) {
   const out = $('#total'), unit = Number(priceTotal.dataset.price);
   const buy = $('#buyNow');

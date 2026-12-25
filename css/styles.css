@@ -798,3 +798,6 @@ html.lb-open, html.lb-open body { overflow: hidden; }
 .home-banner-bg { display: none; }
 .home-banner-edge { flex: 1 1 0; align-self: stretch; min-width: 0; background-repeat: no-repeat; background-size: 100% 100%; }
 .home-banner-link picture { flex: 0 0 auto; height: 100%; }
+
+/* ===== «Оглавление каталога»: без серых кругов за картинками разделов, остаётся только картинка с той же механикой (Алексей, 26.12.2026) ===== */
+.sec-media::before { display: none; }

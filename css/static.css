@@ -466,3 +466,43 @@
 @media (min-width: 861px) and (max-width: 1100px) {
   .product-tabpanel .docs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ===== Карточка товара: блок цены без кнопки «Заказать»; цена слева, счётчик прижат к правому краю; счётчик сразу меняет корзину (Алексей, 26.12.2026) ===== */
+.buy-box .buy-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+}
+.buy-box .buy-top > .buy-price { flex: 0 1 auto; text-align: left; }
+.buy-box .buy-top > .buy-price small { white-space: nowrap; }
+.buy-box .buy-stepper { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: 0 0 auto; }
+.buy-box .buy-stepper > span.muted { white-space: nowrap; }
+.buy-box #buyNow { display: none !important; }
+@media (min-width: 861px) {
+  .product-layout:not(.lower) > .pinfo-card > .buy-box {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+  .product-layout:not(.lower) .buy-box > .buy-row { display: flex; justify-content: flex-start; margin-top: 0; }
+  .product-layout:not(.lower) .buy-box #addBtn {
+    flex: none;
+    width: 261px;
+    max-width: 100%;
+    height: 45px;
+    margin: 0;
+  }
+}
+@media (max-width: 860px) {
+  .buy-box .buy-top { margin-bottom: 12px; }
+  .buy-box > .buy-row { margin-top: 0; }
+}
+
+/* ===== Карточка товара: кнопки вкладок «Описание | Характеристики | Документы» по центру (Алексей, 26.12.2026). Сам блок содержимого не меняется. ===== */
+.product-tablist { justify-content: center; }
+/* «за штуку» — под ценой, как было раньше: строка цены уже, счётчик помещается рядом и на мобильном */
+.buy-box .buy-top > .buy-price small { display: block; margin-top: 2px; }

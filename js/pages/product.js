@@ -53,12 +53,15 @@ if (!p) {
         <h1>${esc(p.name)}</h1>
         <div class="meta-line"><span class="sku-wrap">Артикул: ${skuCopyHtml(articleOf(p))}</span><span>Бренд: <a href="catalog.html?brand=${encodeURIComponent(p.brand)}">${esc(p.brand)}</a></span>${availBadge(p)}</div>
         <div class="buy-box">
-          <div class="buy-price">${fmtProductPrice(p)}${(Number(p.price) || 0) ? ` <small>${unitLbl}</small>` : ''}</div>
+          <div class="buy-top">
+            <div class="buy-price">${fmtProductPrice(p)}${(Number(p.price) || 0) ? ` <small>${unitLbl}</small>` : ''}</div>
+            <div class="buy-stepper">
+              <div class="qty" id="qty"><button type="button" data-d="-1" aria-label="Уменьшить">−</button><input id="qtyIn" type="number" min="0" max="9999" value="0" inputmode="numeric" aria-label="Количество в корзине"/><button type="button" data-d="1" aria-label="Увеличить">+</button></div>
+              <span class="muted">${esc(p.unit)}.</span>
+            </div>
+          </div>
           <div class="buy-row">
-            <div class="qty" id="qty"><button type="button" data-d="-1" aria-label="Уменьшить">−</button><input id="qtyIn" type="number" min="1" max="9999" value="1" inputmode="numeric" aria-label="Количество"/><button type="button" data-d="1" aria-label="Увеличить">+</button></div>
-            <span class="muted">${esc(p.unit)}.</span>
             <button class="btn btn-accent btn-lg" id="addBtn" type="button">${icon('cart')} В корзину</button>
-            <a class="btn btn-lg" id="buyNow" href="order.html?scenario=single&id=${encodeURIComponent(p.id)}&qty=1">Заказать</a>
           </div>
           <div class="buy-total" id="total"></div>
           <div class="buy-note" id="inCart"></div>
@@ -102,13 +105,18 @@ if (!p) {
     initLightbox(gal);
   }
   const inp = $('#qtyIn');
-  const getQ = () => Math.max(1, Math.min(9999, parseInt(inp.value, 10) || 1));
+  const MAXQ = 9999;
+  const parseQ = () => Math.max(0, Math.min(MAXQ, parseInt(inp.value, 10) || 0));
+  // счётчик = текущее количество этого товара в корзине; любое изменение сразу пишется в корзину
+  const setCartQty = (n) => {
+    n = Math.max(0, Math.min(MAXQ, Math.round(Number(n)) || 0));
+    if (n <= 0) cart.remove(p.id);
+    else cart.set(p.id, n);
+  };
   const refresh = () => {
-    const q = getQ();
-    $('#total').textContent = q > 1 && (Number(p.price) || 0) ? `Итого: ${p.currency && p.currency !== 'RUB' ? fmtProductPrice({ ...p, price: Math.round(p.price * q * 100) / 100 }) : fmtPrice(Math.round(p.price * q * 100) / 100)}` : '';
-    const buy = $('#buyNow');
-    if (buy) buy.href = `order.html?scenario=single&id=${encodeURIComponent(p.id)}&qty=${q}`;
     const inC = cart.qty(p.id);
+    if (document.activeElement !== inp || inp.value !== '') inp.value = String(inC);
+    $('#total').textContent = inC > 1 && (Number(p.price) || 0) ? `Итого: ${p.currency && p.currency !== 'RUB' ? fmtProductPrice({ ...p, price: Math.round(p.price * inC * 100) / 100 }) : fmtPrice(Math.round(p.price * inC * 100) / 100)}` : '';
     $('#inCart').innerHTML = inC ? `В корзине: ${inC} ${esc(p.unit)}. · <a href="cart.html">перейти в корзину</a>` : '';
     main.querySelectorAll('.related [data-add]').forEach((btn) => {
       if (btn.classList.contains('is-added')) return;
@@ -136,12 +144,20 @@ if (!p) {
       }, 1200);
     });
   }
-  $('#qty').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; inp.value = Math.max(1, getQ() + Number(b.dataset.d)); refresh(); });
-  inp.addEventListener('input', refresh);
-  inp.addEventListener('change', () => { inp.value = getQ(); refresh(); });
+  $('#qty').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    setCartQty(cart.qty(p.id) + Number(b.dataset.d));
+  });
+  inp.addEventListener('input', () => {
+    if (inp.value.trim() === '') return;
+    setCartQty(parseQ());
+  });
+  inp.addEventListener('change', () => { setCartQty(parseQ()); inp.value = String(cart.qty(p.id)); });
+  inp.addEventListener('blur', () => { inp.value = String(cart.qty(p.id)); });
   $('#addBtn').addEventListener('click', () => {
-    cart.add(p.id, getQ());
-    toast(`Добавлено в корзину: ${getQ()} ${esc(p.unit)}. <a href="cart.html">Перейти</a>`);
+    cart.add(p.id, 1);
+    toast(`Добавлено в корзину: 1 ${esc(p.unit)}. <a href="cart.html">Перейти</a>`);
     const b = $('#addBtn'); b.classList.add('is-added'); b.innerHTML = icon('check') + ' В корзине';
     setTimeout(() => { b.classList.remove('is-added'); b.innerHTML = icon('cart') + ' В корзину'; }, 1600);
   });
