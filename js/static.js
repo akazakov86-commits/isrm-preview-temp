@@ -1,6 +1,6 @@
 // Прогрессивное улучшение статических страниц (site-static/): корзина, поиск с подсказками,
 // меню каталога и подключение приложения фильтров. Без JS страницы остаются читаемыми и ссылки работают.
-import { $, $$, esc, fmtPrice, fmtNum, plural, cart, toast, loadData, searchProducts, productUrl, searchUrl, articleOf, icon, P, initLightbox, syncCardSteppers, initGalleryRail, initSkuCopy } from './lib.js';
+import { $, $$, esc, fmtPrice, fmtNum, plural, cart, toast, loadData, searchProducts, productUrl, searchUrl, articleOf, icon, P, initLightbox, syncCardSteppers, initGalleryRail, initSkuCopy, initProductTabs } from './lib.js';
 
 const pageEl = document.getElementById('page-data');
 const PAGE = pageEl ? JSON.parse(pageEl.textContent) : {};
@@ -148,3 +148,6 @@ $$('[data-gallery]').forEach(initGalleryRail);
 
 /* ---- копирование артикула по клику ---- */
 initSkuCopy(document);
+
+/* ---- вкладки карточки товара ---- */
+initProductTabs(document);

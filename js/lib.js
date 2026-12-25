@@ -432,3 +432,55 @@ export function initSkuCopy(root = document) {
     badge.__t = setTimeout(() => { badge.hidden = true; }, 1800);
   });
 }
+
+/* ---------- вкладки карточки товара: Описание | Характеристики | Документы ---------- */
+export function initProductTabs(root = document) {
+  root.querySelectorAll('[data-tabs]').forEach((box) => {
+    if (box.__tabsBound) return;
+    box.__tabsBound = true;
+    const tabs = [...box.querySelectorAll('[role="tab"]')];
+    const panels = [...box.querySelectorAll('[role="tabpanel"]')];
+    // статические страницы: панели — секции с <h2>; помечаем их как панели по заголовку
+    if (!panels.length) {
+      const map = { 'Описание': 'desc', 'Характеристики': 'specs', 'Документы': 'docs' };
+      box.querySelectorAll('.product-tabpanels > section').forEach((sec) => {
+        const key = map[(sec.querySelector('h2')?.textContent || '').trim()];
+        if (!key) return;
+        sec.classList.add('product-tabpanel');
+        sec.setAttribute('role', 'tabpanel');
+        sec.id = 'panel-' + key;
+        sec.setAttribute('aria-labelledby', 'tab-' + key);
+        sec.dataset.panel = key;
+        sec.tabIndex = 0;
+        if (key !== 'desc') sec.hidden = true;
+        panels.push(sec);
+      });
+    }
+    const activate = (key, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t.dataset.tab === key;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      panels.forEach((p) => { p.hidden = p.dataset.panel !== key; p.scrollTop = 0; });
+      const wrap = box.querySelector('.product-tabpanels');
+      if (wrap) wrap.scrollTop = 0;
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => activate(t.dataset.tab));
+      t.addEventListener('keydown', (e) => {
+        let j = null;
+        if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') j = 0;
+        else if (e.key === 'End') j = tabs.length - 1;
+        if (j == null) return;
+        e.preventDefault();
+        activate(tabs[j].dataset.tab, true);
+      });
+    });
+    const current = tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0];
+    if (current) activate(current.dataset.tab);
+  });
+}

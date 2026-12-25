@@ -1,5 +1,5 @@
 import { initLayout } from '../layout.js';
-import { $, esc, fmtPrice, getQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, icon, availBadge, placeholderImg , productImages, productThumb, initLightbox, cardStepper, productImagesFull, initGalleryRail, fmtProductPrice, isRubPriced, skuCopyHtml, initSkuCopy } from '../lib.js';
+import { $, esc, fmtPrice, getQuery, cart, toast, articleOf, breadcrumbs, sectionUrl, productUrl, icon, availBadge, placeholderImg , productImages, productThumb, initLightbox, cardStepper, productImagesFull, initGalleryRail, fmtProductPrice, isRubPriced, skuCopyHtml, initSkuCopy, initProductTabs } from '../lib.js';
 
 const data = await initLayout();
 const id = getQuery().get('id');
@@ -66,21 +66,28 @@ if (!p) {
         </div>
       </div>
     </div>
-    <div class="product-layout lower" style="margin-top:0">
-      <section class="block"><h2>Характеристики</h2>
+    <div class="product-tabs" data-tabs style="margin-top:0">
+      <div class="product-tablist" role="tablist" aria-label="Информация о товаре">
+        <button type="button" class="product-tab" role="tab" id="tab-desc" aria-controls="panel-desc" aria-selected="true" data-tab="desc">Описание</button>
+        <button type="button" class="product-tab" role="tab" id="tab-specs" aria-controls="panel-specs" aria-selected="false" tabindex="-1" data-tab="specs">Характеристики</button>
+        <button type="button" class="product-tab" role="tab" id="tab-docs" aria-controls="panel-docs" aria-selected="false" tabindex="-1" data-tab="docs">Документы</button>
+      </div>
+      <div class="product-tabpanels">
+      <section class="block description product-desc product-tabpanel" role="tabpanel" id="panel-desc" aria-labelledby="tab-desc" data-panel="desc" tabindex="0">${p.description ? `<p>${esc(p.description)}</p>` : '<p class="desc-empty">Описание товара будет добавлено.</p>'}</section>
+      <section class="block product-tabpanel" role="tabpanel" id="panel-specs" aria-labelledby="tab-specs" data-panel="specs" tabindex="0" hidden>
         <table class="spec-table"><tbody>
           ${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}
           ${ph.map(([k]) => `<tr class="ph"><th>${k}</th><td>— <small>уточняйте у менеджера</small></td></tr>`).join('')}
         </tbody></table>
       </section>
-      <section class="block description product-desc"><h2>Описание</h2>${p.description ? `<p>${esc(p.description)}</p>` : '<p class="desc-empty">Описание товара будет добавлено.</p>'}</section>
-      <section class="block"><h2>Документы</h2>
+      <section class="block product-tabpanel" role="tabpanel" id="panel-docs" aria-labelledby="tab-docs" data-panel="docs" tabindex="0" hidden>
         ${Array.isArray(p.docs) && p.docs.length ? `<div class="docs">${p.docs.map((d) => d.url ? `<a class="doc" href="${esc(d.url)}" target="_blank" rel="noopener">${icon('pdf')}<div><b>${esc(d.name)}</b><small>Открыть документ</small></div></a>` : `<div class="doc">${icon('pdf')}<div><b>${esc(d.name)}</b><small>без ссылки в фиде BAXI</small></div></div>`).join('')}</div>` : `<div class="docs">
           <div class="doc">${icon('pdf')}<div><b>Паспорт изделия (PDF)</b><small>Документ будет добавлен</small></div></div>
           <div class="doc">${icon('pdf')}<div><b>Инструкция по монтажу (PDF)</b><small>Документ будет добавлен</small></div></div>
           <div class="doc">${icon('pdf')}<div><b>Сертификат соответствия (PDF)</b><small>Документ будет добавлен</small></div></div>
         </div>`}
       </section>
+      </div>
     </div>
     ${similar.length ? `<section class="block"><h2>Другие товары раздела «${esc(node.name)}»</h2><div class="related">
       ${similar.slice(0, 6).map((x) => { const inC = cart.qty(x.id); return `<article class="pcard" data-id="${esc(x.id)}"><a class="pimg" href="${productUrl(x)}" tabindex="-1" aria-hidden="true">${productThumb(data, x)}</a><div class="pbody"><div class="pbrand">${esc(x.brand)}</div><a class="pname" href="${productUrl(x)}">${esc(x.name)}</a><div class="pbuy${inC ? ' in-cart' : ''}"><div class="pprice">${fmtProductPrice(x)}${(Number(x.price) || 0) ? ` <small>/ ${esc(x.unit)}</small>` : ''}</div><button class="btn btn-accent btn-sm" type="button" data-add data-id="${esc(x.id)}">${icon('cart')} ${inC ? `В корзине (${inC})` : 'В корзину'}</button>${cardStepper(x.id, inC)}</div></div></article>`; }).join('')}
@@ -88,6 +95,7 @@ if (!p) {
   </div>`;
 
   initSkuCopy(main);
+  initProductTabs(main);
   const gal = document.querySelector('[data-gallery]');
   if (gal) {
     initGalleryRail(gal);
