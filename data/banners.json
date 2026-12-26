@@ -2,8 +2,8 @@
   "autoplayMs": 6000,
   "slides": [
     {
-      "image": "img/banners/banner-1.jpg",
-      "webp": "img/banners/banner-1.webp",
+      "image": "img/banners/banner-1.jpg?v=20261226b",
+      "webp": "img/banners/banner-1.webp?v=20261226b",
       "width": 1920,
       "height": 260,
       "alt": "Каталог инженерных систем — Инженерная сантехника",
