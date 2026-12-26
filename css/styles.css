@@ -791,7 +791,7 @@ html.lb-open, html.lb-open body { overflow: hidden; }
 .home-banner-slot + .container .toc-heading { margin-top: 36px; }
 @media (max-width: 860px) {
   .home-banner-viewport { border-radius: 0; }
-  .home-banner-slide { height: 220px; }
+  .home-banner-slide { height: auto; }
   .home-banner-bg { filter: blur(18px) saturate(1.1); }
   .home-banner-slot + .container .toc-heading { margin-top: 24px; }
 }
@@ -843,15 +843,6 @@ html.lb-open, html.lb-open body { overflow: hidden; }
 }
 /* Мобильный: широкий баннер 7,4:1 при полной ширине становится полоской ~53 px с нечитаемым текстом.
    Поэтому на экранах до 860 px показываем левую часть баннера (весь текст) крупнее, ~100 px высотой, без обрезки заголовка. */
-@media (max-width: 860px) {
-  .home-banner-link picture { width: 100%; overflow: hidden; }
-  .home-banner-link picture img {
-    width: 192%;
-    max-width: none;
-    height: auto;
-    margin-left: 0;
-  }
-}
 
 /* ===== «Оглавление каталога» на главной — по центру (Алексей, 26.12.2026). Сетка разделов ниже не меняется. ===== */
 .toc-heading, .toc-heading-static { text-align: center; }
@@ -1180,3 +1171,31 @@ html[data-theme="dark"] .to-top:hover svg { color: #fff; }
 .toolbar .active-chips:empty { display: none; }
 .toolbar .spacer { display: none; }
 .toolbar select.input { margin-left: auto; }
+
+/* ===== Мобильный: исходный баннер Алексея 1920×260 целиком во всю ширину экрана, без увеличения и без полос сверху/снизу (Алексей, 26.12.2026). Десктоп не меняется. ===== */
+@media (max-width: 860px) {
+  .home-banner-slide { height: auto; }
+  .home-banner-link { height: auto; }
+  .home-banner-vfill,
+  .home-banner-edge { display: none; }
+  .home-banner-vfill-top,
+  .home-banner-vfill-bottom { display: none; }
+  .home-banner-link picture {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: none;
+    overflow: visible;
+  }
+  .home-banner-link picture img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: none;
+    aspect-ratio: 1920 / 260;
+    object-fit: contain;
+    margin-left: 0;
+  }
+}
